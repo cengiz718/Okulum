@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 private val Ink = Color(0xFF172B4D)
 private val Teal = Color(0xFF13A89E)
@@ -189,27 +190,36 @@ private fun ReadingScreen(back: () -> Unit, completed: () -> Unit) {
 private fun MemoryGameScreen(back: () -> Unit, answer: (Boolean) -> Unit) {
     val cards = listOf("🍎", "🚀", "🐱", "🌈", "🍎", "🚀", "🐱", "🌈")
     var first by remember { mutableIntStateOf(-1) }
+    var second by remember { mutableIntStateOf(-1) }
     var matched by remember { mutableStateOf(setOf<Int>()) }
     var message by remember { mutableStateOf("Aynı iki resmi bul!") }
+
+    LaunchedEffect(second) {
+        if (first >= 0 && second >= 0) {
+            delay(750)
+            val isMatch = cards[first] == cards[second]
+            answer(isMatch)
+            if (isMatch) {
+                matched = matched + first + second
+                message = "Harika! Eşleştirdin. ⭐"
+            } else {
+                message = "Bir kez daha dene!"
+            }
+            first = -1
+            second = -1
+        }
+    }
+
     Column(Modifier.fillMaxSize().padding(18.dp)) {
         BackHeader("Hafıza Oyunu", back)
         Text(message, color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 16.dp))
         LazyVerticalGrid(columns = GridCells.Fixed(4), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             itemsIndexed(cards) { index, symbol ->
-                val visible = index == first || index in matched
+                val visible = index == first || index == second || index in matched
                 Card(
                     onClick = {
-                        if (!visible && matched.size < cards.size) {
-                            if (first == -1) first = index
-                            else {
-                                val isMatch = cards[first] == symbol
-                                answer(isMatch)
-                                if (isMatch) {
-                                    matched = matched + first + index
-                                    message = "Harika! Eşleştirdin. ⭐"
-                                } else message = "Bir kez daha dene!"
-                                first = -1
-                            }
+                        if (!visible && matched.size < cards.size && second == -1) {
+                            if (first == -1) first = index else second = index
                         }
                     },
                     modifier = Modifier.aspectRatio(1f),
@@ -223,7 +233,7 @@ private fun MemoryGameScreen(back: () -> Unit, answer: (Boolean) -> Unit) {
             }
         }
         if (matched.size == cards.size) Text("Tebrikler! Oyunu tamamladın. 🏆", color = Teal, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
-        TextButton(onClick = { first = -1; matched = emptySet(); message = "Aynı iki resmi bul!" }) { Text("Yeniden başla") }
+        TextButton(onClick = { first = -1; second = -1; matched = emptySet(); message = "Aynı iki resmi bul!" }) { Text("Yeniden başla") }
     }
 }
 
