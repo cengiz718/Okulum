@@ -171,11 +171,11 @@ private fun OkulumApp() {
                     title = { Column { Text("OKULUM", fontWeight = FontWeight.Black, color = Navy, letterSpacing = 1.5.sp); Text("Keşfet • Öğren • Başar", fontSize = 11.sp, color = Blue) } },
                     navigationIcon = { Text("🌟", modifier = Modifier.padding(start = 14.dp), fontSize = 27.sp) },
                     actions = { Surface(color = Color(0xFFFFF2C7), shape = CircleShape) { Text("⭐ $stars", modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = Navy, fontWeight = FontWeight.Bold) }; Spacer(Modifier.width(12.dp)) },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFFEAF7FF))
                 )
             },
             bottomBar = {
-                if (section != Section.HOME) NavigationBar(containerColor = Color.White) {
+                if (section != Section.HOME) NavigationBar(containerColor = Color(0xFFEAF7FF), contentColor = Color(0xFF075DBB)) {
                     NavigationBarItem(selected = section == Section.HOME, onClick = { section = Section.HOME }, icon = { Icon(Icons.Default.Home, null) }, label = { Text("Ana sayfa") })
                     NavigationBarItem(selected = section == Section.READING, onClick = { section = Section.READING }, icon = { Icon(Icons.Default.MenuBook, null) }, label = { Text("Oku") })
                     NavigationBarItem(selected = section == Section.GAMES, onClick = { section = Section.GAMES }, icon = { Icon(Icons.Default.SportsEsports, null) }, label = { Text("Oyun") })
@@ -325,9 +325,24 @@ private fun FeatureCard(title: String, subtitle: String, emoji: String, tint: Co
 
 @Composable
 private fun PageTitle(title: String, subtitle: String) {
-    Column(Modifier.padding(bottom = 8.dp)) {
-        Text(title, color = Navy, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
-        Text(subtitle, color = Color(0xFF64748B), fontSize = 13.sp)
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 5.dp),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF0878D8)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .background(Brush.horizontalGradient(listOf(Color(0xFF0789F4), Color(0xFF164DC4), Color(0xFF713BC7))))
+                .padding(horizontal = 16.dp, vertical = 15.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(title, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Black)
+                Text(subtitle, color = Color.White.copy(alpha = .9f), fontSize = 12.sp)
+            }
+            Text("⭐", fontSize = 28.sp)
+        }
     }
 }
 
@@ -346,7 +361,7 @@ private fun ReadingScreen(onComplete: (Boolean) -> Unit) {
     val tts = remember { TextToSpeech(context) {} }
     DisposableEffect(Unit) { onDispose { tts.stop(); tts.shutdown() } }
     val story = stories[index]
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF70D4FF), Color(0xFFE8F8FF), Color(0xFFBCEBFF)))), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { PageTitle("📚 Okuma Atölyesi","Seviyene uygun hikâyeyi seç, oku ve anla.") }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -494,7 +509,7 @@ private fun LearningHubScreen(title: String, subtitle: String, lessons: List<Str
     val progressKey = "completed_" + title.hashCode()
     var opened by remember { mutableIntStateOf(-1) }
     var completed by remember { mutableStateOf(prefs.getStringSet(progressKey, mutableSetOf<String>())?.mapNotNull { it.toIntOrNull() }?.toSet() ?: emptySet()) }
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF70D4FF), Color(0xFFE8F8FF), Color(0xFFBCEBFF)))), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { PageTitle(title, subtitle) }
         item {
             Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F1FF))) {
@@ -546,7 +561,7 @@ private fun GamesScreen(onAnswer: (Boolean) -> Unit) {
             first = -1; second = -1
         }
     }
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF70D4FF), Color(0xFFE8F8FF), Color(0xFFBCEBFF)))), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { PageTitle("🎮 Oyun Bahçesi","Hafızanı, dikkatini ve düşünme becerini geliştir.") }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -605,7 +620,7 @@ private fun QuizScreen(onAnswer: (Boolean) -> Unit) {
     val categories = listOf("Tümü","Türkçe","Matematik","Fen","İngilizce","Dikkat","İslami Bilgi")
     val filtered = quizzes.filter { category == "Tümü" || it.subject == category }
     val q = filtered[index.coerceIn(0, filtered.lastIndex)]
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF70D4FF), Color(0xFFE8F8FF), Color(0xFFBCEBFF)))), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { PageTitle("🧠 Bilgi ve Zekâ","Farklı alanlarda soruları çöz, yeni bilgiler öğren.") }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -644,7 +659,7 @@ private fun QuizScreen(onAnswer: (Boolean) -> Unit) {
 
 @Composable
 private fun IslamicScreen() {
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF70D4FF), Color(0xFFE8F8FF), Color(0xFFBCEBFF)))), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { PageTitle("🌙 Değerler ve İslami Eğitim","Güzel ahlakı, paylaşmayı ve temel bilgileri öğren.") }
         item {
             Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFE3F7ED))) {
@@ -672,7 +687,7 @@ private fun IslamicScreen() {
 private fun ReportScreen(completed: Int, correct: Int, attempts: Int, stars: Int) {
     val context = LocalContext.current
     val rate = if (attempts == 0) 0 else correct * 100 / attempts
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF70D4FF), Color(0xFFE8F8FF), Color(0xFFBCEBFF)))), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { PageTitle("📈 Gelişim Raporu","Bu cihazda kaydedilen öğrenme ilerlemesi.") }
         item {
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Brush.horizontalGradient(listOf(Blue, Purple))).padding(20.dp)) {
@@ -726,7 +741,7 @@ private fun ReportMetric(label: String, value: String, emoji: String, tint: Colo
 @Composable
 private fun ParentScreen(name: String, onName: (String) -> Unit, completed: Int, correct: Int, attempts: Int) {
     var edited by remember(name) { mutableStateOf(name) }
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF70D4FF), Color(0xFFE8F8FF), Color(0xFFBCEBFF)))), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { PageTitle("👨‍👩‍👧 Ebeveyn Paneli","Çocuğunuzun öğrenme deneyimini takip edin.") }
         item {
             Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
