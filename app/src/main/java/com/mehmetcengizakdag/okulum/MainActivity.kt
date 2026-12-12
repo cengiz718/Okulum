@@ -296,7 +296,22 @@ private fun ReadingScreen(onComplete: () -> Unit) {
     }
 }
 
-private fun colorfulSyllables(text: String): AnnotatedString = buildAnnotatedString {\n    val palette = listOf(Color(0xFF3478F6), Color(0xFFE46B38), Color(0xFF269B72), Color(0xFF8A6CE0))\n    val words = text.split(\" \")\n    words.forEachIndexed { wi, word ->\n        val parts = splitSyllables(word)\n        parts.forEachIndexed { pi, part ->\n            pushStyle(SpanStyle(color = palette[pi % palette.size], fontWeight = FontWeight.Bold))\n            append(part)\n            pop()\n            if (pi < parts.lastIndex) append(\"·\")\n        }\n        if (wi < words.lastIndex) append(\" \")\n    }\n}\n\nprivate fun splitSyllables(word: String): List<String> {
+private fun colorfulSyllables(text: String): AnnotatedString = buildAnnotatedString {
+    val palette = listOf(Color(0xFF3478F6), Color(0xFFE46B38), Color(0xFF269B72), Color(0xFF8A6CE0))
+    val words = text.split(" ")
+    words.forEachIndexed { wi, word ->
+        val parts = splitSyllables(word)
+        parts.forEachIndexed { pi, part ->
+            pushStyle(SpanStyle(color = palette[pi % palette.size], fontWeight = FontWeight.Bold))
+            append(part)
+            pop()
+            if (pi < parts.lastIndex) append("·")
+        }
+        if (wi < words.lastIndex) append(" ")
+    }
+}
+
+private fun splitSyllables(word: String): List<String> {
     val vowels = "aeıioöuüAEIİOÖUÜ"
     if (word.length < 4 || word.any { !it.isLetter() }) return listOf(word)
     val parts = mutableListOf<String>()
