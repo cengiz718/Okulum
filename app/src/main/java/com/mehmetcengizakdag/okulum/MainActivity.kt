@@ -490,7 +490,7 @@ private fun LearningHubScreen(title: String, subtitle: String, lessons: List<Str
     val prefs = remember { context.getSharedPreferences("okulum_learning", 0) }
     val progressKey = "completed_" + title.hashCode()
     var opened by remember { mutableIntStateOf(-1) }
-    var completed by remember { mutableStateOf(prefs.getStringSet(progressKey, emptySet())?.mapNotNull { it.toIntOrNull() }?.toSet() ?: emptySet()) }
+    var completed by remember { mutableStateOf(prefs.getStringSet(progressKey, mutableSetOf<String>())?.mapNotNull { it.toIntOrNull() }?.toSet() ?: emptySet()) }
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { PageTitle(title, subtitle) }
         item {
