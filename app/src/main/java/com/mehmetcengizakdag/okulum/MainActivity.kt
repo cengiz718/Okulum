@@ -67,7 +67,14 @@ private val stories = listOf(
     Story("Dürüst Çocuk","İleri","Arda okul bahçesinde bir kalem buldu. Kalemin kime ait olduğunu bilmiyordu. Öğretmenine götürdü. Öğretmen sınıfa sorunca kalemin sahibi bulundu.","Arda kalemi kime verdi?","Öğretmenine"),
     Story("Denizleri Koruyalım","İleri","Sınıf gezisinde çocuklar sahilde plastik atıklar gördü. Öğretmenleri çöplerin deniz canlılarına zarar verebileceğini anlattı. Çocuklar eldiven takıp sahili temizledi.","Plastik atıklar kime zarar verebilir?","Deniz canlılarına"),
     Story("Sabırlı Bahçıvan","İleri","Ninem bahçeye domates fideleri dikti. Her gün toprağı kontrol etti, gerektiğinde suladı. Domateslerin büyümesi zaman aldı. Hasat günü sepetler kırmızı domateslerle doldu.","Domateslerin büyümesi için ne gerekiyordu?","Zaman ve bakım"),
-    Story("Bilim Şenliği","İleri","Okulun bilim şenliğinde öğrenciler rüzgâr enerjisiyle çalışan küçük bir araç hazırladı. Araç, pervanesi döndüğünde hareket etti. Çocuklar deney yaparak enerji dönüşümünü öğrendi.","Araç hangi enerjiyle çalıştı?","Rüzgâr enerjisi")
+    Story("Bilim Şenliği","İleri","Okulun bilim şenliğinde öğrenciler rüzgâr enerjisiyle çalışan küçük bir araç hazırladı. Araç, pervanesi döndüğünde hareket etti. Çocuklar deney yaparak enerji dönüşümünü öğrendi.","Araç hangi enerjiyle çalıştı?","Rüzgâr enerjisi"),
+    Story("Küçük Astronot","Orta","Ada gece gökyüzünü izlemeyi severdi. Babası Ay'ın Dünya'nın doğal uydusu olduğunu anlattı. Ada teleskopla kraterleri inceledi.","Ay, Dünya'nın neyi olarak bilinir?","Doğal uydusu"),
+    Story("Ortak Bahçe","Kolay","Mahalle çocukları boş bir alana sebze bahçesi kurdu. Kimi suladı, kimi yabani otları temizledi. Birlikte çalışınca güzel ürünler yetişti.","Çocuklar bahçeyi nasıl kurdu?","Birlikte çalışarak"),
+    Story("Zaman Yolculuğu","İleri","Müze gezisinde öğretmen geçmişte mektupların nasıl ulaştırıldığını anlattı. Öğrenciler eski posta arabasını görünce şaşırdı.","Öğrenciler müzede ne gördü?","Eski posta arabası"),
+    Story("Cesur Minik Kaplumbağa","Kolay","Minik kaplumbağa dereyi geçmekten korkuyordu. Annesi acele etmeden dikkatlice ilerlemesini söyledi. Kaplumbağa adım adım karşı kıyıya ulaştı.","Kaplumbağa dereyi nasıl geçti?","Dikkatlice ve adım adım"),
+    Story("Paylaşılan Oyuncak","Kolay","Mina yeni oyuncağını arkadaşına gösterdi. Birlikte oynamayı teklif etti. İkisi sırayla oyuncağı kullandı ve eğlendi.","Çocuklar oyuncağı nasıl kullandı?","Sırayla"),
+    Story("Kütüphane Günü","Orta","Sınıf kütüphaneye gitti. Her öğrenci ilgi duyduğu bir kitap seçti. Kütüphaneci kitapları temiz ve düzenli kullanmalarını hatırlattı.","Öğrenciler kitaplarını nereden seçti?","Kütüphaneden"),
+    Story("Doğayı Dinle","İleri","Elif sabah yürüyüşünde kuş seslerini dinledi. Ağaçlarda yuvalar gördü. Öğretmeni yuvalara dokunmamalarını ve canlıları uzaktan gözlemlemelerini söyledi.","Elif canlıları nasıl gözlemlemeliydi?","Uzaktan ve zarar vermeden")
 )
 
 private val quizzes = listOf(
@@ -100,7 +107,26 @@ private val quizzes = listOf(
     Quiz("İslami Bilgi","Günde kaç vakit namaz vardır?",listOf("3","4","5","6"),2,"Sabah, öğle, ikindi, akşam, yatsı."),
     Quiz("İslami Bilgi","Ramazan ayında hangi ibadet yapılır?",listOf("Oruç","Hac","Kurban","Zekât"),0,"İmsak ile iftar arasında tutulur."),
     Quiz("İslami Bilgi","Peygamberimizin adı nedir?",listOf("Hz. Musa","Hz. İsa","Hz. Muhammed","Hz. İbrahim"),2,"Son peygamberdir."),
-    Quiz("İslami Bilgi","Yemekten önce ne yapmak güzeldir?",listOf("Şükretmek ve besmele çekmek","Bağırmak","İsraf etmek","Oyunu bırakmamak"),0,"Yemeğe Allah'ın adıyla başlanır.")
+    Quiz("İslami Bilgi","Yemekten önce ne yapmak güzeldir?",listOf("Şükretmek ve besmele çekmek","Bağırmak","İsraf etmek","Oyunu bırakmamak"),0,"Yemeğe Allah'ın adıyla başlanır."),
+    Quiz("Türkçe","'Kitaplık' kelimesi hangi kelimeden türemiştir?",listOf("Kitap","Kalem","Defter","Okul"),0,"Kök kelimeyi bul."),
+    Quiz("Türkçe","Hangisi çoğul isimdir?",listOf("Çocuk","Çocuklar","Çocukluk","Çocuksu"),1,"Birden fazla varlığı anlatır."),
+    Quiz("Matematik","Bir saatte kaç dakika vardır?",listOf("30","45","60","90"),2,"Saatin dakika karşılığını düşün."),
+    Quiz("Matematik","8 x 5 kaç eder?",listOf("35","40","45","48"),1,"Beşer beşer sekiz kez say."),
+    Quiz("Matematik","100'den 25 çıkarılırsa kaç kalır?",listOf("65","70","75","85"),2,"100 - 20 - 5."),
+    Quiz("Fen","Suyun sıvı hâli nerede bulunur?",listOf("Denizlerde","Bulutlarda sadece","Taşlarda","Metal içinde"),0,"Dünya yüzeyinin büyük kısmını kaplar."),
+    Quiz("Fen","Dünya'da gece ve gündüz nasıl oluşur?",listOf("Ay döndüğü için","Dünya kendi ekseninde döndüğü için","Güneş söndüğü için","Bulutlar hareket ettiği için"),1,"Dünya'nın dönüş hareketini düşün."),
+    Quiz("Fen","Hangi canlı fotosentez yapar?",listOf("Kedi","Çam ağacı","Balık","Karınca"),1,"Yeşil bitkiler ışık kullanır."),
+    Quiz("İngilizce","'Book' kelimesinin anlamı nedir?",listOf("Kitap","Kalem","Masa","Kapı"),0,"Okumak için kullanılır."),
+    Quiz("İngilizce","'Blue' hangi renktir?",listOf("Kırmızı","Mavi","Sarı","Siyah"),1,"Gökyüzünün açık havadaki rengi."),
+    Quiz("İngilizce","'Thank you' ne demektir?",listOf("Merhaba","Lütfen","Teşekkür ederim","Güle güle"),2,"Minnettarlık bildirir."),
+    Quiz("Dikkat","Diziyi tamamla: 1, 3, 5, 7, ...",listOf("8","9","10","11"),1,"Tek sayılar ikişer artıyor."),
+    Quiz("Dikkat","Hangisi diğerlerinden farklıdır?",listOf("Ocak","Şubat","Pazartesi","Mart"),2,"Üçü ay, biri haftanın günü."),
+    Quiz("Dikkat","Ali Ece'den uzun; Ece Can'dan uzun. En kısa kimdir?",listOf("Ali","Ece","Can","Bilinemez"),2,"İki karşılaştırmayı birleştir."),
+    Quiz("İslami Bilgi","İslam'ın şartlarından biri hangisidir?",listOf("Namaz kılmak","Her gün oyun oynamak","Geç yatmak","Yarış kazanmak"),0,"Beş temel şarttan biridir."),
+    Quiz("İslami Bilgi","Ramazan Bayramı hangi aydan sonra kutlanır?",listOf("Şevval","Ramazan","Muharrem","Recep"),1,"Oruç ayının bitiminde kutlanır."),
+    Quiz("Matematik","Yarım saat kaç dakikadır?",listOf("15","20","30","40"),2,"Bir saatin yarısı."),
+    Quiz("Fen","Mıknatıs hangisini çekebilir?",listOf("Tahta kaşık","Demir çivi","Plastik bardak","Kâğıt"),1,"Demir manyetik bir metaldir."),
+    Quiz("Türkçe","Hangisi soru cümlesidir?",listOf("Bugün hava güzel.","Nereye gidiyorsun?","Kapıyı kapat.","Ne güzel gün."),1,"Cevap bekleyen cümleyi bul.")
 )
 
 private val islamicLessons = listOf(
@@ -460,8 +486,11 @@ private val bilsemLessons = listOf(
 )
 @Composable
 private fun LearningHubScreen(title: String, subtitle: String, lessons: List<String>, onComplete: () -> Unit) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("okulum_learning", 0) }
+    val progressKey = "completed_" + title.hashCode()
     var opened by remember { mutableIntStateOf(-1) }
-    var completed by remember { mutableStateOf(setOf<Int>()) }
+    var completed by remember { mutableStateOf(prefs.getStringSet(progressKey, emptySet())?.mapNotNull { it.toIntOrNull() }?.toSet() ?: emptySet()) }
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { PageTitle(title, subtitle) }
         item {
@@ -485,7 +514,7 @@ private fun LearningHubScreen(title: String, subtitle: String, lessons: List<Str
                     }
                     if (opened == i) {
                         Text(lessons[i], color = Navy, fontSize = 15.sp, lineHeight = 23.sp, modifier = Modifier.padding(top = 12.dp))
-                        Button(onClick = { if (i !in completed) { completed = completed + i; onComplete() } }, modifier = Modifier.fillMaxWidth(), enabled = i !in completed) {
+                        Button(onClick = { if (i !in completed) { completed = completed + i; prefs.edit().putStringSet(progressKey, completed.map { it.toString() }.toSet()).apply(); onComplete() } }, modifier = Modifier.fillMaxWidth(), enabled = i !in completed) {
                             Text(if (i in completed) "Tamamlandı" else "Etkinliği tamamladım")
                         }
                     }
@@ -638,6 +667,7 @@ private fun IslamicScreen() {
 
 @Composable
 private fun ReportScreen(completed: Int, correct: Int, attempts: Int, stars: Int) {
+    val context = LocalContext.current
     val rate = if (attempts == 0) 0 else correct * 100 / attempts
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { PageTitle("📈 Gelişim Raporu","Bu cihazda kaydedilen öğrenme ilerlemesi.") }
@@ -654,6 +684,21 @@ private fun ReportScreen(completed: Int, correct: Int, attempts: Int, stars: Int
         item { ReportMetric("Doğru cevap", correct.toString(), "✅", Color(0xFFE3F7ED)) }
         item { ReportMetric("Toplam deneme", attempts.toString(), "🎯", Color(0xFFFFF0D7)) }
         item { ReportMetric("Kazanılan yıldız", stars.toString(), "⭐", Color(0xFFFFF4CC)) }
+        item {
+            Button(onClick = {
+                val reportText = "OKULUM GELİŞİM RAPORU\\nTamamlanan etkinlik: $completed\\nDoğru cevap: $correct\\nToplam deneme: $attempts\\nBaşarı oranı: %$rate\\nYıldız: $stars"
+                val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_SUBJECT, "Okulum gelişim raporu")
+                    putExtra(Intent.EXTRA_TEXT, reportText)
+                }
+                context.startActivity(Intent.createChooser(sendIntent, "Gelişim raporunu paylaş"))
+            }, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.Share, null)
+                Spacer(Modifier.width(8.dp))
+                Text("Gelişim raporunu paylaş")
+            }
+        }
         item {
             Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Column(Modifier.padding(16.dp)) {
