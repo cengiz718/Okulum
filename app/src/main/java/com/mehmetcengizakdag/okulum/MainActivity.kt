@@ -167,7 +167,7 @@ private fun OkulumApp() {
         Scaffold(
             containerColor = PageBg,
             topBar = {
-                TopAppBar(
+                if (section != Section.HOME) TopAppBar(
                     title = { Column { Text("OKULUM", fontWeight = FontWeight.Black, color = Navy, letterSpacing = 1.5.sp); Text("Keşfet • Öğren • Başar", fontSize = 11.sp, color = Blue) } },
                     navigationIcon = { Text("🌟", modifier = Modifier.padding(start = 14.dp), fontSize = 27.sp) },
                     actions = { Surface(color = Color(0xFFFFF2C7), shape = CircleShape) { Text("⭐ $stars", modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = Navy, fontWeight = FontWeight.Bold) }; Spacer(Modifier.width(12.dp)) },
@@ -175,7 +175,7 @@ private fun OkulumApp() {
                 )
             },
             bottomBar = {
-                NavigationBar(containerColor = Color.White) {
+                if (section != Section.HOME) NavigationBar(containerColor = Color.White) {
                     NavigationBarItem(selected = section == Section.HOME, onClick = { section = Section.HOME }, icon = { Icon(Icons.Default.Home, null) }, label = { Text("Ana sayfa") })
                     NavigationBarItem(selected = section == Section.READING, onClick = { section = Section.READING }, icon = { Icon(Icons.Default.MenuBook, null) }, label = { Text("Oku") })
                     NavigationBarItem(selected = section == Section.GAMES, onClick = { section = Section.GAMES }, icon = { Icon(Icons.Default.SportsEsports, null) }, label = { Text("Oyun") })
