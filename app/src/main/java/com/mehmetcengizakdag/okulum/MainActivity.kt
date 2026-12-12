@@ -711,16 +711,61 @@ private fun QuizScreen(onAnswer: (Boolean) -> Unit) {
             }
         }
         item {
-            Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                Column(Modifier.padding(18.dp)) {
-                    Text("${q.subject} • Soru ${index + 1}/${filtered.size}", color = Purple, fontWeight = FontWeight.Bold)
-                    Text(q.question, color = Navy, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(vertical = 14.dp))
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        "${q.subject} • Soru ${index + 1}/${filtered.size}",
+                        color = Purple, fontWeight = FontWeight.Bold, fontSize = 14.sp
+                    )
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = Color(0xFFEAF5FF),
+                        shape = RoundedCornerShape(18.dp)
+                    ) {
+                        Text(
+                            text = q.question,
+                            color = Navy,
+                            fontSize = when {
+                                q.question.length > 115 -> 17.sp
+                                q.question.length > 75 -> 18.sp
+                                else -> 21.sp
+                            },
+                            lineHeight = 27.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            softWrap = true,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 16.dp)
+                        )
+                    }
                     q.options.forEachIndexed { i, option ->
                         val bg = if (checked && i == q.answer) Color(0xFFDDF7E9) else if (selected == i) Sky else PageBg
-                        Surface(color = bg, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable(enabled = !checked) { selected = i }) {
-                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Surface(
+                            color = bg,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                                .clickable(enabled = !checked) { selected = i }
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 RadioButton(selected == i, onClick = { if (!checked) selected = i })
-                                Text(option, color = Navy, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    text = option,
+                                    color = Navy,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 16.sp,
+                                    lineHeight = 21.sp,
+                                    softWrap = true,
+                                    modifier = Modifier.weight(1f).padding(end = 4.dp)
+                                )
                             }
                         }
                     }
