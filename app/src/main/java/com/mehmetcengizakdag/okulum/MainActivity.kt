@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
@@ -24,6 +25,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -261,7 +265,7 @@ private fun ReadingScreen(onComplete: () -> Unit) {
                 Column(Modifier.padding(18.dp)) {
                     Text(story.level.uppercase(), color = Purple, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                     Text(story.title, color = Navy, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(vertical = 8.dp))
-                    Text(if (syllables) syllabify(story.body) else story.body, color = Navy, fontSize = (20 * scale).sp, lineHeight = (33 * scale).sp, fontWeight = FontWeight.Medium)
+                    Text(if (syllables) colorfulSyllables(story.body) else AnnotatedString(story.body), color = Navy, fontSize = (20 * scale).sp, lineHeight = (33 * scale).sp, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.height(12.dp))
                     Text("Yazı boyutu", color = Navy, fontWeight = FontWeight.Bold)
                     Slider(value = scale, onValueChange = { scale = it }, valueRange = .8f..1.5f)
@@ -292,9 +296,9 @@ private fun ReadingScreen(onComplete: () -> Unit) {
     }
 }
 
-private fun syllabify(text: String): String {
+private fun colorfulSyllables(text: String): AnnotatedString = buildAnnotatedString {\n    val palette = listOf(Color(0xFF3478F6), Color(0xFFE46B38), Color(0xFF269B72), Color(0xFF8A6CE0))\n    val words = text.split(\" \")\n    words.forEachIndexed { wi, word ->\n        val parts = splitSyllables(word)\n        parts.forEachIndexed { pi, part ->\n            pushStyle(SpanStyle(color = palette[pi % palette.size], fontWeight = FontWeight.Bold))\n            append(part)\n            pop()\n            if (pi < parts.lastIndex) append(\"·\")\n        }\n        if (wi < words.lastIndex) append(\" \")\n    }\n}\n\nprivate fun splitSyllables(word: String): List<String> {
     val vowels = "aeıioöuüAEIİOÖUÜ"
-    return text.split(" ").joinToString(" ") { word ->
+    return listOf(word)
         if (word.length < 4 || word.any { !it.isLetter() }) word
         else {
             val parts = mutableListOf<String>()
