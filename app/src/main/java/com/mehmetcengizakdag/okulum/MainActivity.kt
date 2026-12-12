@@ -4,31 +4,40 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
 import kotlinx.coroutines.delay
 
-private val Ink = Color(0xFF172B4D)
-private val Teal = Color(0xFF13A89E)
-private val Canvas = Color(0xFFF5F7FB)
-private val Violet = Color(0xFF8064D8)
+private val Navy = Color(0xFF18345B)
+private val Blue = Color(0xFF3478F6)
+private val Sky = Color(0xFFEAF3FF)
+private val Yellow = Color(0xFFFFD45E)
+private val Green = Color(0xFF36B987)
+private val Purple = Color(0xFF8A6CE0)
+private val Pink = Color(0xFFFF7D9B)
+private val PageBg = Color(0xFFF5F8FE)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,47 +46,120 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Page { HOME, READING, GAME, REPORT, PARENT }
-private data class Tile(val title: String, val icon: String, val tint: Color, val page: Page)
+private enum class Section { HOME, READING, GAMES, QUIZ, ISLAMIC, REPORT, PARENT }
+private data class Story(val title: String, val level: String, val body: String, val question: String, val answer: String)
+private data class Quiz(val subject: String, val question: String, val options: List<String>, val answer: Int, val hint: String)
+
+private val stories = listOf(
+    Story("Minik Arının Günü","Kolay","Minik arı sabah erkenden uyandı. Sarı çiçeklerin üzerine kondu. Çiçeklerden nektar topladı. Sonra kovanına dönüp arkadaşlarıyla bal yaptı.","Arı ne topladı?","Nektar"),
+    Story("Paylaşmayı Seven Ece","Kolay","Ece parka giderken yanında iki elma götürdü. Arkadaşı Ali'nin acıktığını gördü. Elmasının birini Ali ile paylaştı. İkisi birlikte mutlu oldu.","Ece elmasını kiminle paylaştı?","Ali"),
+    Story("Yağmur Sonrası","Kolay","Gece yağmur yağdı. Sabah güneş açtı. Bahçedeki yapraklarda su damlaları parlıyordu. Mert gökyüzünde rengârenk bir gökkuşağı gördü.","Mert gökyüzünde ne gördü?","Gökkuşağı"),
+    Story("Kitap Kurdu","Orta","Zeynep her akşam yatmadan önce kitap okur. En sevdiği kitap hayvanları anlatır. Okudukça yeni bilgiler öğrenir ve öğrendiklerini ailesine anlatır.","Zeynep ne zaman kitap okur?","Akşam"),
+    Story("Küçük Tohum","Orta","Can küçük bir tohumu toprağa ekti. Her gün suladı ve güneş almasını sağladı. Günler sonra topraktan yeşil bir filiz çıktı. Can çok sevindi.","Tohumdan önce ne çıktı?","Filiz"),
+    Story("Bisiklet Günü","Orta","Deniz kaskını taktı, dizliklerini giydi. Babasıyla parka gitti. Önce yavaşça sürdü, sonra dengede kalmayı öğrendi. Eve dönerken çok mutluydu.","Deniz bisiklete binerken ne taktı?","Kask"),
+    Story("Kayıp Eldiven","Orta","Soğuk bir kış sabahı Ela kırmızı eldivenini bulamadı. Odasını aradı, çantasına baktı. Sonunda eldivenin montunun cebinde olduğunu fark etti.","Eldiven nerede çıktı?","Montunun cebinde"),
+    Story("Ormandaki Dostlar","Orta","Tavşan, sincap ve kirpi ormanda birlikte yaşardı. Bir gün kuvvetli rüzgâr küçük kuşun yuvasını düşürdü. Üç arkadaş dalları toplayıp yuvayı yeniden yaptı.","Arkadaşlar kime yardım etti?","Küçük kuşa"),
+    Story("Dürüst Çocuk","İleri","Arda okul bahçesinde bir kalem buldu. Kalemin kime ait olduğunu bilmiyordu. Öğretmenine götürdü. Öğretmen sınıfa sorunca kalemin sahibi bulundu.","Arda kalemi kime verdi?","Öğretmenine"),
+    Story("Denizleri Koruyalım","İleri","Sınıf gezisinde çocuklar sahilde plastik atıklar gördü. Öğretmenleri çöplerin deniz canlılarına zarar verebileceğini anlattı. Çocuklar eldiven takıp sahili temizledi.","Plastik atıklar kime zarar verebilir?","Deniz canlılarına"),
+    Story("Sabırlı Bahçıvan","İleri","Ninem bahçeye domates fideleri dikti. Her gün toprağı kontrol etti, gerektiğinde suladı. Domateslerin büyümesi zaman aldı. Hasat günü sepetler kırmızı domateslerle doldu.","Domateslerin büyümesi için ne gerekiyordu?","Zaman ve bakım"),
+    Story("Bilim Şenliği","İleri","Okulun bilim şenliğinde öğrenciler rüzgâr enerjisiyle çalışan küçük bir araç hazırladı. Araç, pervanesi döndüğünde hareket etti. Çocuklar deney yaparak enerji dönüşümünü öğrendi.","Araç hangi enerjiyle çalıştı?","Rüzgâr enerjisi")
+)
+
+private val quizzes = listOf(
+    Quiz("Türkçe","'Kalem' kelimesi kaç hecedir?",listOf("1","2","3","4"),1,"Ka-lem diye ayır."),
+    Quiz("Türkçe","Hangisi bir meyvedir?",listOf("Havuç","Elma","Patates","Marul"),1,"Ağaçta yetişebilen meyveyi düşün."),
+    Quiz("Türkçe","'Güzel' kelimesinin zıt anlamlısı hangisidir?",listOf("Hoş","Çirkin","İyi","Neşeli"),1,"Anlamı olumlu olmayan kelimeyi bul."),
+    Quiz("Türkçe","Hangisi özel isimdir?",listOf("şehir","masa","Ankara","kitap"),2,"Şehir adı büyük harfle başlar."),
+    Quiz("Türkçe","Cümle sonunda hangisi kullanılır?",listOf("Nokta","Virgül","Kesme","Tire"),0,"Tamamlanan cümlenin sonuna konur."),
+    Quiz("Matematik","7 + 5 kaç eder?",listOf("10","11","12","13"),2,"7'nin üzerine 5 say."),
+    Quiz("Matematik","15 - 6 kaç eder?",listOf("7","8","9","10"),2,"15'ten 6 çıkar."),
+    Quiz("Matematik","4 x 3 kaç eder?",listOf("7","10","12","14"),2,"3 tane 4'ü topla."),
+    Quiz("Matematik","Bir düzine kaç tanedir?",listOf("10","12","20","24"),1,"Düzine 12'dir."),
+    Quiz("Matematik","30 sayısının yarısı kaçtır?",listOf("10","12","15","20"),2,"30'u iki eşit parçaya böl."),
+    Quiz("Fen","Bitkiler büyümek için hangisine ihtiyaç duyar?",listOf("Güneş ışığı","Plastik","Cam","Metal"),0,"Bitkiler ışıkla besin üretir."),
+    Quiz("Fen","Dünya'nın doğal uydusu hangisidir?",listOf("Güneş","Mars","Ay","Venüs"),2,"Gece gökyüzünde görürüz."),
+    Quiz("Fen","Suyun donmuş hâli nedir?",listOf("Buhar","Buz","Yağmur","Sis"),1,"Çok soğukta oluşur."),
+    Quiz("Fen","Hangi duyu organımızla sesleri duyarız?",listOf("Göz","Kulak","Burun","Dil"),1,"Başımızın iki yanında bulunur."),
+    Quiz("Fen","Hangisi canlıdır?",listOf("Taş","Masa","Kedi","Kalem"),2,"Nefes alır ve beslenir."),
+    Quiz("İngilizce","'Cat' kelimesinin Türkçesi nedir?",listOf("Köpek","Kedi","Kuş","Balık"),1,"Miyav der."),
+    Quiz("İngilizce","'Red' hangi renktir?",listOf("Mavi","Yeşil","Kırmızı","Sarı"),2,"Domatesin rengi."),
+    Quiz("İngilizce","'One' hangi sayıdır?",listOf("1","2","3","4"),0,"İlk sayı."),
+    Quiz("İngilizce","'Good morning' ne demektir?",listOf("İyi geceler","Günaydın","Hoşça kal","Teşekkürler"),1,"Sabah selamlaşması."),
+    Quiz("İngilizce","'Apple' ne demektir?",listOf("Armut","Muz","Elma","Portakal"),2,"Kırmızı veya yeşil olabilir."),
+    Quiz("Dikkat","Hangisi diğerlerinden farklıdır?",listOf("Kare","Üçgen","Daire","Muz"),3,"Üçü geometrik şekildir."),
+    Quiz("Dikkat","Diziyi tamamla: 2, 4, 6, ...",listOf("7","8","9","10"),1,"İkişer artıyor."),
+    Quiz("Dikkat","Bir haftada kaç gün vardır?",listOf("5","6","7","8"),2,"Pazartesiden pazara say."),
+    Quiz("Dikkat","Hangisi gece gökyüzünde görülür?",listOf("Yıldız","Çimen","Deniz","Ağaç"),0,"Parlak küçük noktalar."),
+    Quiz("Dikkat","Kış mevsiminden sonra hangisi gelir?",listOf("Sonbahar","Yaz","İlkbahar","Kış"),2,"Çiçekler açmaya başlar."),
+    Quiz("İslami Bilgi","Müslümanların kutsal kitabı hangisidir?",listOf("Kur'an-ı Kerim","Atlas","Sözlük","Roman"),0,"Allah'ın kelamıdır."),
+    Quiz("İslami Bilgi","Günde kaç vakit namaz vardır?",listOf("3","4","5","6"),2,"Sabah, öğle, ikindi, akşam, yatsı."),
+    Quiz("İslami Bilgi","Ramazan ayında hangi ibadet yapılır?",listOf("Oruç","Hac","Kurban","Zekât"),0,"İmsak ile iftar arasında tutulur."),
+    Quiz("İslami Bilgi","Peygamberimizin adı nedir?",listOf("Hz. Musa","Hz. İsa","Hz. Muhammed","Hz. İbrahim"),2,"Son peygamberdir."),
+    Quiz("İslami Bilgi","Yemekten önce ne yapmak güzeldir?",listOf("Şükretmek ve besmele çekmek","Bağırmak","İsraf etmek","Oyunu bırakmamak"),0,"Yemeğe Allah'ın adıyla başlanır.")
+)
+
+private val islamicLessons = listOf(
+    "Besmele: Güzel bir işe başlarken 'Bismillahirrahmanirrahim' deriz.",
+    "Selamlaşma: Birbirimize 'Selamün aleyküm' diyerek güzel dilekte bulunuruz.",
+    "Doğruluk: Her zaman doğruyu söylemek güven oluşturur.",
+    "Merhamet: İnsanlara, hayvanlara ve doğaya şefkatle davranırız.",
+    "Paylaşmak: Sahip olduklarımızı ihtiyaç sahipleriyle paylaşırız.",
+    "Temizlik: Temiz olmak hem bedenimiz hem çevremiz için önemlidir.",
+    "Şükür: Sahip olduğumuz nimetler için Allah'a teşekkür ederiz.",
+    "Anne-babaya saygı: Ailemize nazik ve saygılı davranırız.",
+    "Yardımlaşma: Zor durumda olanlara gücümüz yettiğince yardım ederiz.",
+    "İsraftan kaçınma: Yiyecekleri, suyu ve zamanı dikkatli kullanırız."
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun OkulumApp() {
     val context = LocalContext.current
-    val prefs = remember { context.getSharedPreferences("okulum_progress", 0) }
-    var page by remember { mutableStateOf(Page.HOME) }
+    val prefs = remember { context.getSharedPreferences("okulum_progress_v2", 0) }
+    var section by remember { mutableStateOf(Section.HOME) }
+    var stars by remember { mutableIntStateOf(prefs.getInt("stars", 0)) }
     var completed by remember { mutableIntStateOf(prefs.getInt("completed", 0)) }
     var correct by remember { mutableIntStateOf(prefs.getInt("correct", 0)) }
     var attempts by remember { mutableIntStateOf(prefs.getInt("attempts", 0)) }
-    var stars by remember { mutableIntStateOf(prefs.getInt("stars", 0)) }
+    var childName by remember { mutableStateOf(prefs.getString("childName", "Küçük Kaşif") ?: "Küçük Kaşif") }
 
-    fun record(answerCorrect: Boolean) {
-        attempts++
-        completed++
-        if (answerCorrect) { correct++; stars++ }
-        prefs.edit().putInt("completed", completed).putInt("correct", correct)
-            .putInt("attempts", attempts).putInt("stars", stars).apply()
+    fun record(ok: Boolean) {
+        attempts += 1
+        completed += 1
+        if (ok) { correct += 1; stars += 1 }
+        prefs.edit().putInt("stars", stars).putInt("completed", completed)
+            .putInt("correct", correct).putInt("attempts", attempts).apply()
     }
 
-    MaterialTheme(colorScheme = lightColorScheme(primary = Teal, secondary = Violet, background = Canvas)) {
+    MaterialTheme(colorScheme = lightColorScheme(primary = Blue, secondary = Purple, background = PageBg)) {
         Scaffold(
-            containerColor = Canvas,
+            containerColor = PageBg,
             topBar = {
                 TopAppBar(
-                    title = { Text("OKULUM", color = Ink, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp) },
-                    navigationIcon = { Text("🌟", modifier = Modifier.padding(start = 16.dp), fontSize = 23.sp) },
-                    actions = { Text("⭐ $stars", modifier = Modifier.padding(end = 18.dp), color = Ink, fontWeight = FontWeight.Bold) },
+                    title = { Column { Text("OKULUM", fontWeight = FontWeight.Black, color = Navy, letterSpacing = 1.5.sp); Text("Keşfet • Öğren • Başar", fontSize = 11.sp, color = Blue) } },
+                    navigationIcon = { Text("🌟", modifier = Modifier.padding(start = 14.dp), fontSize = 27.sp) },
+                    actions = { Surface(color = Color(0xFFFFF2C7), shape = CircleShape) { Text("⭐ $stars", modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = Navy, fontWeight = FontWeight.Bold) }; Spacer(Modifier.width(12.dp)) },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
                 )
+            },
+            bottomBar = {
+                NavigationBar(containerColor = Color.White) {
+                    NavigationBarItem(selected = section == Section.HOME, onClick = { section = Section.HOME }, icon = { Icon(Icons.Default.Home, null) }, label = { Text("Ana sayfa") })
+                    NavigationBarItem(selected = section == Section.READING, onClick = { section = Section.READING }, icon = { Icon(Icons.Default.MenuBook, null) }, label = { Text("Oku") })
+                    NavigationBarItem(selected = section == Section.GAMES, onClick = { section = Section.GAMES }, icon = { Icon(Icons.Default.SportsEsports, null) }, label = { Text("Oyun") })
+                    NavigationBarItem(selected = section == Section.REPORT, onClick = { section = Section.REPORT }, icon = { Icon(Icons.Default.Insights, null) }, label = { Text("Rapor") })
+                }
             }
         ) { padding ->
             Box(Modifier.fillMaxSize().padding(padding)) {
-                when (page) {
-                    Page.HOME -> HomeScreen(stars, completed) { page = it }
-                    Page.READING -> ReadingScreen({ page = Page.HOME }) { record(true) }
-                    Page.GAME -> MemoryGameScreen({ page = Page.HOME }) { record(it) }
-                    Page.REPORT -> ReportScreen({ page = Page.HOME }, completed, correct, attempts, stars)
-                    Page.PARENT -> ParentScreen { page = Page.HOME }
+                when (section) {
+                    Section.HOME -> HomeScreen(childName, stars, completed) { section = it }
+                    Section.READING -> ReadingScreen { record(true) }
+                    Section.GAMES -> GamesScreen { record(it) }
+                    Section.QUIZ -> QuizScreen { record(it) }
+                    Section.ISLAMIC -> IslamicScreen()
+                    Section.REPORT -> ReportScreen(completed, correct, attempts, stars)
+                    Section.PARENT -> ParentScreen(childName, { childName = it; prefs.edit().putString("childName", it).apply() }, completed, correct, attempts)
                 }
             }
         }
@@ -85,48 +167,40 @@ private fun OkulumApp() {
 }
 
 @Composable
-private fun HomeScreen(stars: Int, completed: Int, open: (Page) -> Unit) {
-    val tiles = listOf(
-        Tile("Okuma ve Türkçe", "📚", Color(0xFFE1F4F1), Page.READING),
-        Tile("Renkli Heceleme", "🔤", Color(0xFFECE8FF), Page.READING),
-        Tile("Eğitici Oyunlar", "🎮", Color(0xFFFFF0DB), Page.GAME),
-        Tile("BİLSEM ve Zekâ", "🧠", Color(0xFFE4EEFF), Page.GAME),
-        Tile("Dikkat ve Hafıza", "🧩", Color(0xFFFFE8ED), Page.GAME),
-        Tile("Matematik", "🔢", Color(0xFFE7F5DF), Page.GAME),
-        Tile("Gelişim Raporları", "📈", Color(0xFFE2F2F8), Page.REPORT),
-        Tile("Ebeveyn Paneli", "👨‍👩‍👦", Color(0xFFF1EAFB), Page.PARENT)
-    )
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        Spacer(Modifier.height(14.dp))
-        Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Ink)) {
-            Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Merhaba, küçük kaşif!", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                    Text("Bugün yeni şeyler keşfetmeye hazır mısın?", color = Color.White.copy(alpha = .86f))
-                    Spacer(Modifier.height(12.dp))
-                    Text("⭐ $stars yıldız  •  ✓ $completed etkinlik", color = Color(0xFFFFD66B), fontWeight = FontWeight.Bold)
-                }
-                Text("🦊", fontSize = 54.sp)
-            }
-        }
-        Text("Öğrenme dünyan", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 14.dp))
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 145.dp),
-            contentPadding = PaddingValues(bottom = 18.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            itemsIndexed(tiles) { _, tile ->
-                Card(
-                    onClick = { open(tile.page) },
-                    modifier = Modifier.height(126.dp),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = tile.tint)
-                ) {
-                    Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                        Text(tile.icon, fontSize = 32.sp)
-                        Text(tile.title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+private fun HomeScreen(name: String, stars: Int, completed: Int, open: (Section) -> Unit) {
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item {
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Brush.linearGradient(listOf(Color(0xFF3478F6), Color(0xFF765DE0)))).padding(20.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Merhaba, $name! 👋", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("Bugün öğrenmek için harika bir gün!", color = Color.White.copy(alpha = .95f), fontSize = 14.sp)
+                        Spacer(Modifier.height(14.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            StatPill("⭐ $stars yıldız")
+                            StatPill("✓ $completed etkinlik")
+                        }
                     }
+                    Text("🦊", fontSize = 64.sp)
+                }
+            }
+        }
+        item { Text("Öğrenme dünyan", color = Navy, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold) }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                FeatureCard("Okuma ve Renkli Heceleme","12 hikâye • Sesli okuma • Yazı boyutu","📚",Color(0xFFE5F2FF),Blue) { open(Section.READING) }
+                FeatureCard("Eğitici Oyunlar","Hafıza, eşleştirme ve dikkat oyunları","🎮",Color(0xFFFFF0D7),Color(0xFFE69A25)) { open(Section.GAMES) }
+                FeatureCard("Bilgi Yarışması","30+ soru • 6 farklı öğrenme alanı","🧠",Color(0xFFECE7FF),Purple) { open(Section.QUIZ) }
+                FeatureCard("Değerler ve İslami Eğitim","Güzel ahlak, dua adabı ve temel bilgiler","🌙",Color(0xFFE3F7ED),Green) { open(Section.ISLAMIC) }
+                FeatureCard("Gelişim Raporları","Doğru cevaplar, etkinlikler ve yıldızlar","📈",Color(0xFFFFE8EF),Pink) { open(Section.REPORT) }
+                FeatureCard("Ebeveyn Paneli","Çocuk adı ve öğrenme özeti","👨‍👩‍👧",Color(0xFFE8EDFF),Blue) { open(Section.PARENT) }
+            }
+        }
+        item {
+            Surface(color = Color.White, shape = RoundedCornerShape(20.dp)) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("Bugünün güzel sözü 💛", color = Navy, fontWeight = FontWeight.Bold)
+                    Text("“İlim öğrenmek, kendimize ve çevremize faydalı olmanın güzel bir yoludur.”", color = Color.DarkGray, modifier = Modifier.padding(top = 6.dp))
                 }
             }
         }
@@ -134,148 +208,311 @@ private fun HomeScreen(stars: Int, completed: Int, open: (Page) -> Unit) {
 }
 
 @Composable
-private fun ReadingScreen(back: () -> Unit, completed: () -> Unit) {
+private fun StatPill(text: String) {
+    Surface(color = Color.White.copy(alpha = .18f), shape = CircleShape) { Text(text, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp)) }
+}
+
+@Composable
+private fun FeatureCard(title: String, subtitle: String, emoji: String, tint: Color, accent: Color, click: () -> Unit) {
+    Card(onClick = click, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = tint)) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(color = Color.White, shape = RoundedCornerShape(17.dp), modifier = Modifier.size(58.dp)) { Box(contentAlignment = Alignment.Center) { Text(emoji, fontSize = 31.sp) } }
+            Column(Modifier.weight(1f).padding(start = 13.dp)) {
+                Text(title, color = Navy, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                Text(subtitle, color = Color(0xFF5D6C82), fontSize = 12.sp)
+            }
+            Icon(Icons.Default.ChevronRight, null, tint = accent)
+        }
+    }
+}
+
+@Composable
+private fun PageTitle(title: String, subtitle: String) {
+    Column(Modifier.padding(bottom = 8.dp)) {
+        Text(title, color = Navy, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+        Text(subtitle, color = Color(0xFF64748B), fontSize = 13.sp)
+    }
+}
+
+@Composable
+private fun ReadingScreen(onComplete: () -> Unit) {
     val context = LocalContext.current
-    var speed by remember { mutableFloatStateOf(1f) }
+    var index by remember { mutableIntStateOf(0) }
     var syllables by remember { mutableStateOf(true) }
-    var textScale by remember { mutableFloatStateOf(1f) }
-    val passage = "Ali topu aldı. Ece ile bahçede oyun oynadı. Birlikte çok eğlendiler."
+    var scale by remember { mutableFloatStateOf(1f) }
+    var speed by remember { mutableFloatStateOf(1f) }
+    var answer by remember { mutableStateOf("") }
+    var feedback by remember { mutableStateOf("") }
     val tts = remember { TextToSpeech(context) {} }
     DisposableEffect(Unit) { onDispose { tts.stop(); tts.shutdown() } }
-
-    Column(Modifier.fillMaxSize().padding(18.dp)) {
-        BackHeader("Okuma ve Heceleme", back)
-        Card(
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
-        ) {
-            Column(Modifier.padding(18.dp)) {
-                Text("🌈 Okuma zamanı", color = Teal, fontWeight = FontWeight.Bold)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Renkli hece görünümü", modifier = Modifier.weight(1f), color = Ink)
-                    Switch(checked = syllables, onCheckedChange = { syllables = it })
+    val story = stories[index]
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { PageTitle("📚 Okuma Atölyesi","Seviyene uygun hikâyeyi seç, oku ve anla.") }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                FilterChip(selected = syllables, onClick = { syllables = true }, label = { Text("Renkli hece") })
+                FilterChip(selected = !syllables, onClick = { syllables = false }, label = { Text("Normal metin") })
+                Spacer(Modifier.weight(1f))
+                Text("${index + 1}/${stories.size}", color = Blue, fontWeight = FontWeight.Bold)
+            }
+        }
+        item {
+            Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Column(Modifier.padding(18.dp)) {
+                    Text(story.level.uppercase(), color = Purple, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    Text(story.title, color = Navy, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(vertical = 8.dp))
+                    Text(if (syllables) syllabify(story.body) else story.body, color = Navy, fontSize = (20 * scale).sp, lineHeight = (33 * scale).sp, fontWeight = FontWeight.Medium)
+                    Spacer(Modifier.height(12.dp))
+                    Text("Yazı boyutu", color = Navy, fontWeight = FontWeight.Bold)
+                    Slider(value = scale, onValueChange = { scale = it }, valueRange = .8f..1.5f)
+                    Text("Seslendirme hızı: ${"%.1f".format(speed)}x", color = Navy, fontWeight = FontWeight.Bold)
+                    Slider(value = speed, onValueChange = { speed = it }, valueRange = .6f..1.5f)
+                    Button(onClick = { tts.language = Locale("tr","TR"); tts.setSpeechRate(speed); tts.speak(story.body, TextToSpeech.QUEUE_FLUSH, null, "story") }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.VolumeUp, null); Spacer(Modifier.width(8.dp)); Text("Hikâyeyi seslendir") }
+                    OutlinedButton(onClick = { tts.stop() }, modifier = Modifier.fillMaxWidth()) { Text("Seslendirmeyi durdur") }
                 }
-                Text(
-                    if (syllables) "A-li  to-pu  al-dı.  E-ce  i-le  bah-çe-de  o-yun  oy-na-dı." else passage,
-                    color = Ink, fontSize = (22 * textScale).sp, lineHeight = (34 * textScale).sp, fontWeight = FontWeight.SemiBold
-                )
-                Spacer(Modifier.height(8.dp))
-                Text("Yazı boyutu", color = Ink)
-                Slider(value = textScale, onValueChange = { textScale = it }, valueRange = .8f..1.5f)
-                Text("Seslendirme hızı: %.1fx".format(speed), color = Ink)
-                Slider(value = speed, onValueChange = { speed = it }, valueRange = .6f..1.5f)
-                Button(
-                    onClick = {
-                        tts.language = Locale("tr", "TR")
-                        tts.setSpeechRate(speed)
-                        tts.speak(passage, TextToSpeech.QUEUE_FLUSH, null, "okulum-reading")
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(Icons.Default.VolumeUp, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("Metni seslendir")
+            }
+        }
+        item {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Sky)) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("Anlama sorusu", color = Navy, fontWeight = FontWeight.ExtraBold)
+                    Text(story.question, color = Navy, modifier = Modifier.padding(vertical = 8.dp))
+                    OutlinedTextField(value = answer, onValueChange = { answer = it; feedback = "" }, label = { Text("Cevabını yaz") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    Button(onClick = { feedback = if (answer.trim().equals(story.answer, true)) "Harika! Doğru cevap ⭐" else "Bir kez daha düşün. İpucu: metni tekrar oku." }, modifier = Modifier.fillMaxWidth()) { Text("Cevabımı kontrol et") }
+                    if (feedback.isNotBlank()) Text(feedback, color = if (feedback.startsWith("Harika")) Green else Purple, fontWeight = FontWeight.Bold)
                 }
-                OutlinedButton(onClick = { tts.stop() }, modifier = Modifier.fillMaxWidth()) { Text("Seslendirmeyi durdur") }
-                Button(onClick = completed, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Violet)) {
-                    Text("Okumayı tamamladım")
-                }
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { index = (index - 1).coerceAtLeast(0); answer = ""; feedback = "" }, modifier = Modifier.weight(1f)) { Text("Önceki") }
+                Button(onClick = { onComplete(); index = (index + 1) % stories.size; answer = ""; feedback = "" }, modifier = Modifier.weight(1f)) { Text("Tamamla / Sonraki") }
             }
         }
     }
 }
 
+private fun syllabify(text: String): String {
+    val vowels = "aeıioöuüAEIİOÖUÜ"
+    return text.split(" ").joinToString(" ") { word ->
+        if (word.length < 4 || word.any { !it.isLetter() }) word
+        else {
+            val parts = mutableListOf<String>()
+            var start = 0
+            for (i in 1 until word.length) {
+                if (word[i] in vowels && word[i - 1] !in vowels && i - start > 1) {
+                    parts.add(word.substring(start, i)); start = i
+                }
+            }
+            parts.add(word.substring(start))
+            parts.joinToString("·")
+        }
+    }
+}
+
 @Composable
-private fun MemoryGameScreen(back: () -> Unit, answer: (Boolean) -> Unit) {
-    val cards = listOf("🍎", "🚀", "🐱", "🌈", "🍎", "🚀", "🐱", "🌈")
+private fun GamesScreen(onAnswer: (Boolean) -> Unit) {
+    var game by remember { mutableIntStateOf(0) }
     var first by remember { mutableIntStateOf(-1) }
     var second by remember { mutableIntStateOf(-1) }
     var matched by remember { mutableStateOf(setOf<Int>()) }
     var message by remember { mutableStateOf("Aynı iki resmi bul!") }
-
+    var taps by remember { mutableIntStateOf(0) }
+    val cards = listOf("🍎","🚀","🐱","🌈","🐸","⚽","🍎","🚀","🐱","🌈","🐸","⚽")
     LaunchedEffect(second) {
         if (first >= 0 && second >= 0) {
-            delay(750)
-            val isMatch = cards[first] == cards[second]
-            answer(isMatch)
-            if (isMatch) {
-                matched = matched + first + second
-                message = "Harika! Eşleştirdin. ⭐"
-            } else {
-                message = "Bir kez daha dene!"
-            }
-            first = -1
-            second = -1
+            delay(650)
+            val ok = cards[first] == cards[second]
+            onAnswer(ok)
+            if (ok) { matched = matched + first + second; message = "Süpersin! Eşleşme buldun ⭐" } else message = "Tekrar dene, başarabilirsin!"
+            first = -1; second = -1
         }
     }
-
-    Column(Modifier.fillMaxSize().padding(18.dp)) {
-        BackHeader("Hafıza Oyunu", back)
-        Text(message, color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 16.dp))
-        LazyVerticalGrid(columns = GridCells.Fixed(4), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            itemsIndexed(cards) { index, symbol ->
-                val visible = index == first || index == second || index in matched
-                Card(
-                    onClick = {
-                        if (!visible && matched.size < cards.size && second == -1) {
-                            if (first == -1) first = index else second = index
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { PageTitle("🎮 Oyun Bahçesi","Hafızanı, dikkatini ve düşünme becerini geliştir.") }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = game == 0, onClick = { game = 0 }, label = { Text("Hafıza") })
+                FilterChip(selected = game == 1, onClick = { game = 1 }, label = { Text("Mini görevler") })
+            }
+        }
+        if (game == 0) {
+            item { Text(message, color = Navy, fontWeight = FontWeight.Bold) }
+            item {
+                LazyVerticalGrid(columns = GridCells.Fixed(3), modifier = Modifier.height(340.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    itemsIndexed(cards) { i, symbol ->
+                        val visible = i == first || i == second || i in matched
+                        Card(onClick = { if (!visible && second == -1) { taps++; if (first == -1) first = i else second = i } }, modifier = Modifier.aspectRatio(1f), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = if (visible) Color(0xFFE3F4FF) else Blue)) {
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(if (visible) symbol else "❔", fontSize = 30.sp) }
                         }
-                    },
-                    modifier = Modifier.aspectRatio(1f),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = if (visible) Color(0xFFE1F4F1) else Ink)
-                ) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(if (visible) symbol else "❔", fontSize = 29.sp)
+                    }
+                }
+            }
+            item { Text("Bulunan çift: ${matched.size / 2}/6  •  Hamle: $taps", color = Navy, fontWeight = FontWeight.Bold) }
+            item { if (matched.size == cards.size) Text("🏆 Harika! Tüm kartları eşleştirdin.", color = Green, fontWeight = FontWeight.ExtraBold) }
+            item { OutlinedButton(onClick = { first = -1; second = -1; matched = emptySet(); taps = 0; message = "Aynı iki resmi bul!" }, modifier = Modifier.fillMaxWidth()) { Text("Oyunu yeniden başlat") } }
+        } else {
+            item { MiniTask("🔺 Şekil avcısı","Üç kenarı olan şekil hangisidir?",listOf("Daire","Üçgen","Kare"),1,onAnswer) }
+            item { MiniTask("🔢 Sayı dizisi","5, 10, 15, ... sıradaki sayı?",listOf("16","18","20"),2,onAnswer) }
+            item { MiniTask("🎨 Renk bilgisi","Mavi ve sarı karışınca hangi renk oluşur?",listOf("Yeşil","Mor","Turuncu"),0,onAnswer) }
+            item { MiniTask("🐾 Hayvanlar","Hangisi yumurtlayarak çoğalır?",listOf("Kedi","Tavuk","Köpek"),1,onAnswer) }
+        }
+    }
+}
+
+@Composable
+private fun MiniTask(title: String, question: String, options: List<String>, answer: Int, onAnswer: (Boolean) -> Unit) {
+    var selected by remember { mutableIntStateOf(-1) }
+    Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+        Column(Modifier.padding(15.dp)) {
+            Text(title, color = Purple, fontWeight = FontWeight.ExtraBold)
+            Text(question, color = Navy, modifier = Modifier.padding(vertical = 8.dp))
+            options.forEachIndexed { i, option ->
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { selected = i }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected == i, onClick = { selected = i })
+                    Text(option, color = Navy)
+                }
+            }
+            Button(onClick = { if (selected >= 0) onAnswer(selected == answer) }, enabled = selected >= 0, modifier = Modifier.fillMaxWidth()) { Text("Kontrol et") }
+        }
+    }
+}
+
+@Composable
+private fun QuizScreen(onAnswer: (Boolean) -> Unit) {
+    var category by remember { mutableStateOf("Tümü") }
+    var index by remember { mutableIntStateOf(0) }
+    var selected by remember { mutableIntStateOf(-1) }
+    var checked by remember { mutableStateOf(false) }
+    val categories = listOf("Tümü","Türkçe","Matematik","Fen","İngilizce","Dikkat","İslami Bilgi")
+    val filtered = quizzes.filter { category == "Tümü" || it.subject == category }
+    val q = filtered[index.coerceIn(0, filtered.lastIndex)]
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { PageTitle("🧠 Bilgi ve Zekâ","Farklı alanlarda soruları çöz, yeni bilgiler öğren.") }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                categories.chunked(3).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        row.forEach { c -> FilterChip(selected = category == c, onClick = { category = c; index = 0; selected = -1; checked = false }, label = { Text(c, fontSize = 11.sp) }) }
                     }
                 }
             }
         }
-        if (matched.size == cards.size) Text("Tebrikler! Oyunu tamamladın. 🏆", color = Teal, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
-        TextButton(onClick = { first = -1; second = -1; matched = emptySet(); message = "Aynı iki resmi bul!" }) { Text("Yeniden başla") }
-    }
-}
-
-@Composable
-private fun ReportScreen(back: () -> Unit, completed: Int, correct: Int, attempts: Int, stars: Int) {
-    Column(Modifier.fillMaxSize().padding(18.dp)) {
-        BackHeader("Gelişim Raporu", back)
-        Text("Bu cihazda kaydedilen etkinlikler", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 14.dp))
-        MetricCard("Tamamlanan etkinlik", completed.toString(), "📚")
-        MetricCard("Doğru cevap", correct.toString(), "✅")
-        MetricCard("Kazanılan yıldız", stars.toString(), "⭐")
-        MetricCard("Doğru cevap oranı", if (attempts == 0) "Henüz veri yok" else "%${correct * 100 / attempts}", "📊")
-        Text("Rapor yalnızca kaydedilmiş etkinlik verilerini gösterir. Veri olmayan alanlar boş bırakılır.", color = Color.Gray, fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp))
-    }
-}
-
-@Composable
-private fun ParentScreen(back: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(18.dp)) {
-        BackHeader("Ebeveyn Paneli", back)
-        Text("Ebeveyn alanı", color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
-        Text("Bu başlangıç sürümünde ebeveyn paneli bilgilendirme ekranıdır. PIN koruması, yaş ve sınıf ayarları, günlük süre sınırı ve PDF raporu sonraki geliştirme aşamasında eklenecektir.", color = Ink, modifier = Modifier.padding(top = 10.dp))
-    }
-}
-
-@Composable
-private fun MetricCard(label: String, value: String, emoji: String) {
-    Card(Modifier.fillMaxWidth().padding(vertical = 5.dp), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(emoji, fontSize = 26.sp)
-            Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                Text(label, color = Ink)
-                Text(value, color = Teal, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        item {
+            Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Column(Modifier.padding(18.dp)) {
+                    Text("${q.subject} • Soru ${index + 1}/${filtered.size}", color = Purple, fontWeight = FontWeight.Bold)
+                    Text(q.question, color = Navy, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(vertical = 14.dp))
+                    q.options.forEachIndexed { i, option ->
+                        val bg = if (checked && i == q.answer) Color(0xFFDDF7E9) else if (selected == i) Sky else PageBg
+                        Surface(color = bg, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable(enabled = !checked) { selected = i }) {
+                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(selected == i, onClick = { if (!checked) selected = i })
+                                Text(option, color = Navy, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+                    if (checked) Text(if (selected == q.answer) "Doğru cevap! ⭐" else "Doğru cevap: ${q.options[q.answer]}", color = if (selected == q.answer) Green else Pink, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
+                    if (checked) Text("İpucu: ${q.hint}", color = Color(0xFF64748B), fontSize = 12.sp)
+                    Button(onClick = {
+                        if (!checked && selected >= 0) { checked = true; onAnswer(selected == q.answer) }
+                        else if (checked) { index = (index + 1) % filtered.size; selected = -1; checked = false }
+                    }, enabled = checked || selected >= 0, modifier = Modifier.fillMaxWidth()) { Text(if (checked) "Sonraki soru" else "Cevabı kontrol et") }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun BackHeader(title: String, back: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, contentDescription = "Geri", tint = Ink) }
-        Text(title, color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+private fun IslamicScreen() {
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item { PageTitle("🌙 Değerler ve İslami Eğitim","Güzel ahlakı, paylaşmayı ve temel bilgileri öğren.") }
+        item {
+            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFE3F7ED))) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("🤲 Güzel davranışlar", color = Navy, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                    Text("Doğruluk • Merhamet • Saygı • Temizlik • Yardımlaşma", color = Color(0xFF386B57), modifier = Modifier.padding(top = 6.dp))
+                }
+            }
+        }
+        items(islamicLessons.size) { i ->
+            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(listOf("📿","🤝","💚","🐾","🎁","🧼","🌼","👨‍👩‍👧","🫶","💧")[i], fontSize = 28.sp)
+                    Text(islamicLessons[i], color = Navy, modifier = Modifier.padding(start = 12.dp))
+                }
+            }
+        }
+        item {
+            Text("Not: Bu bölüm çocuklara yönelik temel değerler eğitimi içindir. Ayrıntılı dinî hükümler için aile ve öğretmen rehberliği esas alınmalıdır.", color = Color.Gray, fontSize = 11.sp)
+        }
+    }
+}
+
+@Composable
+private fun ReportScreen(completed: Int, correct: Int, attempts: Int, stars: Int) {
+    val rate = if (attempts == 0) 0 else correct * 100 / attempts
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { PageTitle("📈 Gelişim Raporu","Bu cihazda kaydedilen öğrenme ilerlemesi.") }
+        item {
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Brush.horizontalGradient(listOf(Blue, Purple))).padding(20.dp)) {
+                Column {
+                    Text("Genel başarı", color = Color.White.copy(alpha = .85f))
+                    Text("%$rate", color = Color.White, fontSize = 42.sp, fontWeight = FontWeight.Black)
+                    LinearProgressIndicator(progress = { rate / 100f }, modifier = Modifier.fillMaxWidth(), color = Yellow, trackColor = Color.White.copy(alpha = .25f))
+                }
+            }
+        }
+        item { ReportMetric("Tamamlanan etkinlik", completed.toString(), "📚", Sky) }
+        item { ReportMetric("Doğru cevap", correct.toString(), "✅", Color(0xFFE3F7ED)) }
+        item { ReportMetric("Toplam deneme", attempts.toString(), "🎯", Color(0xFFFFF0D7)) }
+        item { ReportMetric("Kazanılan yıldız", stars.toString(), "⭐", Color(0xFFFFF4CC)) }
+        item {
+            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("Gelişim önerisi", color = Navy, fontWeight = FontWeight.ExtraBold)
+                    Text(if (attempts == 0) "İlk etkinliğini tamamla; gelişim grafiğin burada oluşmaya başlayacak." else if (rate >= 80) "Harika ilerliyorsun! Yeni seviyelerde etkinlikler çözmeye devam et." else "Her gün kısa tekrarlar yap. Yanlış cevaplarını yeniden çalışmak öğrenmeni güçlendirir.", color = Color(0xFF64748B), modifier = Modifier.padding(top = 6.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReportMetric(label: String, value: String, emoji: String, tint: Color) {
+    Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = tint)) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(emoji, fontSize = 30.sp)
+            Column(Modifier.weight(1f).padding(start = 14.dp)) { Text(label, color = Navy); Text(value, color = Navy, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold) }
+        }
+    }
+}
+
+@Composable
+private fun ParentScreen(name: String, onName: (String) -> Unit, completed: Int, correct: Int, attempts: Int) {
+    var edited by remember(name) { mutableStateOf(name) }
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { PageTitle("👨‍👩‍👧 Ebeveyn Paneli","Çocuğunuzun öğrenme deneyimini takip edin.") }
+        item {
+            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Column(Modifier.padding(18.dp)) {
+                    Text("Öğrenci bilgisi", color = Navy, fontWeight = FontWeight.ExtraBold)
+                    OutlinedTextField(value = edited, onValueChange = { edited = it }, label = { Text("Çocuğun adı") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    Button(onClick = { onName(edited.ifBlank { "Küçük Kaşif" }) }, modifier = Modifier.fillMaxWidth()) { Text("Bilgileri kaydet") }
+                }
+            }
+        }
+        item { ReportMetric("Tamamlanan etkinlik", completed.toString(), "📚", Sky) }
+        item { ReportMetric("Doğru cevap", correct.toString(), "✅", Color(0xFFE3F7ED)) }
+        item { ReportMetric("Deneme", attempts.toString(), "🎯", Color(0xFFFFF0D7)) }
+        item {
+            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFECE7FF))) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("Ebeveyn rehberi", color = Navy, fontWeight = FontWeight.ExtraBold)
+                    Text("• Kısa ve düzenli çalışma araları verin.\n• Çabayı övün, hataları öğrenme fırsatı görün.\n• Ekran kullanımını yaşa uygun sürelerle sınırlandırın.\n• Çocuğunuzla birlikte kitap okuyun.", color = Navy, modifier = Modifier.padding(top = 8.dp))
+                }
+            }
+        }
     }
 }
