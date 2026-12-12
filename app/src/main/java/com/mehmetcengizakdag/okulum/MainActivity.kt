@@ -4,6 +4,13 @@ import android.os.Bundle
 import android.content.Intent
 import androidx.compose.animation.core.animateFloatAsState
 import android.speech.tts.TextToSpeech
+import android.media.AudioAttributes
+import android.media.AudioManager
+import android.os.Bundle
+import android.speech.tts.UtteranceProgressListener
+import androidx.compose.ui.focus.focusable
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.BorderStroke
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -287,7 +294,15 @@ private fun HomeScreen(name: String, stars: Int, completed: Int, open: (Section)
 private fun HomeTile(title: String, emoji: String, subtitle: String, index: Int, modifier: Modifier = Modifier, click: () -> Unit) {
     val colors = listOf(Color(0xFFE1F0FF), Color(0xFFFFE5EF), Color(0xFFE5F7E9), Color(0xFFECE6FF), Color(0xFFFFF0D3), Color(0xFFDDF5F5))
     val accents = listOf(Color(0xFF1768C5), Color(0xFFC83D7A), Color(0xFF27834C), Color(0xFF6749B9), Color(0xFFB36A10), Color(0xFF16858A))
-    Card(onClick = click, modifier = modifier.height(128.dp), shape = RoundedCornerShape(21.dp), colors = CardDefaults.cardColors(containerColor = colors[index % colors.size]), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+    var focused by remember { mutableStateOf(false) }
+    Card(
+        onClick = click,
+        modifier = modifier.height(128.dp).onFocusChanged { focused = it.isFocused },
+        shape = RoundedCornerShape(21.dp),
+        border = if (focused) BorderStroke(3.dp, Color(0xFFFFB900)) else null,
+        colors = CardDefaults.cardColors(containerColor = colors[index % colors.size]),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (focused) 9.dp else 2.dp)
+    ) {
         Column(Modifier.fillMaxSize().padding(11.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(color = Color.White.copy(alpha = .88f), shape = RoundedCornerShape(13.dp), modifier = Modifier.size(43.dp)) {
@@ -358,8 +373,44 @@ private fun ReadingScreen(onComplete: (Boolean) -> Unit) {
     var answer by remember { mutableStateOf("") }
     var feedback by remember { mutableStateOf("") }
     var recorded by remember { mutableStateOf(false) }
-    val tts = remember { TextToSpeech(context) {} }
-    DisposableEffect(Unit) { onDispose { tts.stop(); tts.shutdown() } }
+    var ttsReady by remember { mutableStateOf(false) }
+    var ttsStatus by remember { mutableStateOf("Ses motoru hazırlanıyor…") }
+    val ttsRef = remember { mutableStateOf<TextToSpeech?>(null) }
+    DisposableEffect(context) {
+        var engine: TextToSpeech? = null
+        engine = TextToSpeech(context) { status ->
+            val active = engine
+            if (status == TextToSpeech.SUCCESS && active != null) {
+                active.setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build()
+                )
+                val language = active.setLanguage(Locale.forLanguageTag("tr-TR"))
+                ttsReady = language != TextToSpeech.LANG_MISSING_DATA &&
+                    language != TextToSpeech.LANG_NOT_SUPPORTED
+                ttsStatus = if (ttsReady) "Türkçe seslendirme hazır" else
+                    "Türkçe ses paketi bu cihazda yüklü değil. Android Metin Okuma ayarlarından Türkçe ses yükleyin."
+                active.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) { ttsStatus = "Seslendiriliyor…" }
+                    override fun onDone(utteranceId: String?) { ttsStatus = "Seslendirme tamamlandı" }
+                    override fun onError(utteranceId: String?) { ttsStatus = "Seslendirme hatası. Ses motorunu ve medya sesini kontrol edin." }
+                })
+            } else {
+                ttsReady = false
+                ttsStatus = "Cihazda çalışan bir metin okuma motoru bulunamadı."
+            }
+        }
+        ttsRef.value = engine
+        onDispose {
+            engine?.stop()
+            engine?.shutdown()
+            ttsRef.value = null
+            ttsReady = false
+        }
+    }
+    val tts = ttsRef.value
     val story = stories[index]
     LazyColumn(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF70D4FF), Color(0xFFE8F8FF), Color(0xFFBCEBFF)))), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { PageTitle("📚 Okuma Atölyesi","Seviyene uygun hikâyeyi seç, oku ve anla.") }
@@ -383,8 +434,24 @@ private fun ReadingScreen(onComplete: (Boolean) -> Unit) {
                     Slider(value = scale, onValueChange = { scale = it }, valueRange = .8f..1.5f)
                     Text("Seslendirme hızı: ${"%.1f".format(speed)}x", color = Navy, fontWeight = FontWeight.Bold)
                     Slider(value = speed, onValueChange = { speed = it }, valueRange = .6f..1.5f)
-                    Button(onClick = { tts.language = Locale("tr","TR"); tts.setSpeechRate(speed); tts.speak(story.body, TextToSpeech.QUEUE_FLUSH, null, "story") }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.VolumeUp, null); Spacer(Modifier.width(8.dp)); Text("Hikâyeyi seslendir") }
-                    OutlinedButton(onClick = { tts.stop() }, modifier = Modifier.fillMaxWidth()) { Text("Seslendirmeyi durdur") }
+                    Text(ttsStatus, color = if (ttsReady) Green else Color(0xFF9A5A00), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Button(
+                        onClick = {
+                            val engine = ttsRef.value
+                            if (engine != null && ttsReady) {
+                                engine.setSpeechRate(speed)
+                                val params = Bundle().apply {
+                                    putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC)
+                                }
+                                engine.speak(story.body, TextToSpeech.QUEUE_FLUSH, params, "okulum-story-${index}")
+                            } else {
+                                ttsStatus = "Türkçe ses hazır değil. Android Metin Okuma ayarlarından Türkçe ses yükleyin."
+                            }
+                        },
+                        enabled = ttsReady,
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Icon(Icons.Default.VolumeUp, null); Spacer(Modifier.width(8.dp)); Text(if (ttsReady) "Hikâyeyi seslendir" else "Ses hazırlanıyor") }
+                    OutlinedButton(onClick = { ttsRef.value?.stop(); ttsStatus = "Seslendirme durduruldu" }, modifier = Modifier.fillMaxWidth()) { Text("Seslendirmeyi durdur") }
                 }
             }
         }
@@ -405,8 +472,8 @@ private fun ReadingScreen(onComplete: (Boolean) -> Unit) {
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { index = (index - 1).coerceAtLeast(0); answer = ""; feedback = "" }, modifier = Modifier.weight(1f)) { Text("Önceki") }
-                Button(onClick = { index = (index + 1) % stories.size; answer = ""; feedback = ""; recorded = false; tts.stop() }, modifier = Modifier.weight(1f)) { Text("Sonraki hikâye") }
+                OutlinedButton(onClick = { index = (index - 1).coerceAtLeast(0); answer = ""; feedback = ""; ttsRef.value?.stop() }, modifier = Modifier.weight(1f)) { Text("Önceki") }
+                Button(onClick = { index = (index + 1) % stories.size; answer = ""; feedback = ""; recorded = false; ttsRef.value?.stop() }, modifier = Modifier.weight(1f)) { Text("Sonraki hikâye") }
             }
         }
     }
