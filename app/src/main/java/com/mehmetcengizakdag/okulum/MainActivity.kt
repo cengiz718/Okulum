@@ -172,40 +172,102 @@ private fun OkulumApp() {
 
 @Composable
 private fun HomeScreen(name: String, stars: Int, completed: Int, open: (Section) -> Unit) {
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    val tiles = listOf(
+        Triple("Okuma ve Türkçe","📖","12 hikâye • anlama"), Triple("Heceleme ve Sesli Okuma","🔤","Renkli hece • ses"),
+        Triple("Okuma Parçaları","📚","Kolay • orta • ileri"), Triple("Matematik Dünyası","➕","Sayılar • işlemler"),
+        Triple("BİLSEM Zihin Gelişimi","🧠","Mantık • dikkat"), Triple("Okul Öncesi","🏡","Temel kavramlar"),
+        Triple("İlkokul 1. Sınıf","🎓","Türkçe • matematik"), Triple("Bilim ve Keşif","🔬","Doğa • uzay • canlılar"),
+        Triple("İngilizce","🇬🇧","İlk kelimeler"), Triple("İslami Eğitim","🌙","Dua • değerler"),
+        Triple("Eğitici Oyunlar","🎮","Hafıza • eşleştirme"), Triple("Hikâyeler ve Masallar","🦊","Okuma zamanı"),
+        Triple("Gelişim Raporları","📈","İlerleme • başarı"), Triple("Ebeveyn Paneli","👨‍👩‍👧","Aile kontrolü")
+    )
+    val destinations = listOf(
+        Section.READING, Section.READING, Section.READING, Section.QUIZ,
+        Section.QUIZ, Section.GAMES, Section.QUIZ, Section.QUIZ,
+        Section.QUIZ, Section.ISLAMIC, Section.GAMES, Section.READING,
+        Section.REPORT, Section.PARENT
+    )
+    LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Brush.linearGradient(listOf(Color(0xFF3478F6), Color(0xFF765DE0)))).padding(20.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Merhaba, $name! 👋", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("Bugün öğrenmek için harika bir gün!", color = Color.White.copy(alpha = .95f), fontSize = 14.sp)
-                        Spacer(Modifier.height(14.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            StatPill("⭐ $stars yıldız")
-                            StatPill("✓ $completed etkinlik")
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Brush.linearGradient(listOf(Color(0xFF0878E8), Color(0xFF6049D8), Color(0xFFB43A9B)))).padding(17.dp)) {
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("OKULUM", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+                            Text("Oyna • Öğren • Geliş", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         }
+                        Text("🦊", fontSize = 52.sp)
                     }
-                    Text("🦊", fontSize = 64.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Merhaba, $name! 🌈", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Bugün birlikte yeni şeyler keşfedelim.", color = Color.White.copy(alpha = .95f), fontSize = 13.sp)
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        StatPill("⭐ $stars yıldız")
+                        StatPill("✓ $completed etkinlik")
+                        StatPill("🎯 Günlük hedef: 3")
+                    }
                 }
             }
         }
-        item { Text("Öğrenme dünyan", color = Navy, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold) }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                FeatureCard("Okuma ve Renkli Heceleme","12 hikâye • Sesli okuma • Yazı boyutu","📚",Color(0xFFE5F2FF),Blue) { open(Section.READING) }
-                FeatureCard("Eğitici Oyunlar","Hafıza, eşleştirme ve dikkat oyunları","🎮",Color(0xFFFFF0D7),Color(0xFFE69A25)) { open(Section.GAMES) }
-                FeatureCard("Bilgi Yarışması","30+ soru • 6 farklı öğrenme alanı","🧠",Color(0xFFECE7FF),Purple) { open(Section.QUIZ) }
-                FeatureCard("Değerler ve İslami Eğitim","Güzel ahlak, dua adabı ve temel bilgiler","🌙",Color(0xFFE3F7ED),Green) { open(Section.ISLAMIC) }
-                FeatureCard("Gelişim Raporları","Doğru cevaplar, etkinlikler ve yıldızlar","📈",Color(0xFFFFE8EF),Pink) { open(Section.REPORT) }
-                FeatureCard("Ebeveyn Paneli","Çocuk adı ve öğrenme özeti","👨‍👩‍👧",Color(0xFFE8EDFF),Blue) { open(Section.PARENT) }
+            Card(onClick = { open(Section.READING) }, shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFE7A8))) {
+                Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("🏆", fontSize = 35.sp)
+                    Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+                        Text("BUGÜNÜN GÖREVİ", color = Navy, fontWeight = FontWeight.Black, fontSize = 12.sp)
+                        Text("3 etkinlik tamamla", color = Navy, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                        Text("Bir hikâye oku, bir oyun oyna, bir soru çöz.", color = Color(0xFF725A25), fontSize = 11.sp)
+                    }
+                    Text("Başla ▶", color = Navy, fontWeight = FontWeight.ExtraBold)
+                }
             }
         }
         item {
-            Surface(color = Color.White, shape = RoundedCornerShape(20.dp)) {
-                Column(Modifier.padding(16.dp)) {
-                    Text("Bugünün güzel sözü 💛", color = Navy, fontWeight = FontWeight.Bold)
-                    Text("“İlim öğrenmek, kendimize ve çevremize faydalı olmanın güzel bir yoludur.”", color = Color.DarkGray, modifier = Modifier.padding(top = 6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("🌟 Öğrenme dünyan", color = Navy, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                Text("14 bölüm", color = Blue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            }
+        }
+        items(tiles.indices.step(2).toList()) { rowIndex ->
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                val i = rowIndex
+                HomeTile(tiles[i].first, tiles[i].second, tiles[i].third, i, Modifier.weight(1f)) { open(destinations[i]) }
+                if (i + 1 < tiles.size) {
+                    HomeTile(tiles[i + 1].first, tiles[i + 1].second, tiles[i + 1].third, i + 1, Modifier.weight(1f)) { open(destinations[i + 1]) }
+                } else Spacer(Modifier.weight(1f))
+            }
+        }
+        item {
+            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFE6F5FF))) {
+                Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("💡", fontSize = 30.sp)
+                    Column(Modifier.padding(start = 10.dp)) {
+                        Text("Küçük adımlar, büyük başarılar!", color = Navy, fontWeight = FontWeight.ExtraBold)
+                        Text("Her gün 10–15 dakikalık eğlenceli tekrarlarla öğrenmeyi destekleyin.", color = Color(0xFF536B83), fontSize = 12.sp)
+                    }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeTile(title: String, emoji: String, subtitle: String, index: Int, modifier: Modifier = Modifier, click: () -> Unit) {
+    val colors = listOf(Color(0xFFE1F0FF), Color(0xFFFFE5EF), Color(0xFFE5F7E9), Color(0xFFECE6FF), Color(0xFFFFF0D3), Color(0xFFDDF5F5))
+    val accents = listOf(Color(0xFF1768C5), Color(0xFFC83D7A), Color(0xFF27834C), Color(0xFF6749B9), Color(0xFFB36A10), Color(0xFF16858A))
+    Card(onClick = click, modifier = modifier.height(128.dp), shape = RoundedCornerShape(21.dp), colors = CardDefaults.cardColors(containerColor = colors[index % colors.size]), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+        Column(Modifier.fillMaxSize().padding(11.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(color = Color.White.copy(alpha = .88f), shape = RoundedCornerShape(13.dp), modifier = Modifier.size(43.dp)) {
+                    Box(contentAlignment = Alignment.Center) { Text(emoji, fontSize = 25.sp) }
+                }
+                Spacer(Modifier.weight(1f))
+                Icon(Icons.Default.ChevronRight, null, tint = accents[index % accents.size])
+            }
+            Column {
+                Text(title, color = Navy, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 16.sp, maxLines = 2)
+                Text(subtitle, color = Color(0xFF52647A), fontSize = 10.sp, maxLines = 1)
             }
         }
     }
