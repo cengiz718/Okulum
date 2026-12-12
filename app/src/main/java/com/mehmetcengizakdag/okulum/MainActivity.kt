@@ -1,6 +1,7 @@
 package com.mehmetcengizakdag.okulum
 
 import android.os.Bundle
+import android.content.Intent
 import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -50,7 +51,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Section { HOME, READING, GAMES, QUIZ, ISLAMIC, REPORT, PARENT }
+private enum class Section { HOME, READING, GAMES, QUIZ, ISLAMIC, REPORT, PARENT, PRESCHOOL, SCIENCE, ENGLISH, BILSEM }
 private data class Story(val title: String, val level: String, val body: String, val question: String, val answer: String)
 private data class Quiz(val subject: String, val question: String, val options: List<String>, val answer: Int, val hint: String)
 
@@ -158,10 +159,14 @@ private fun OkulumApp() {
             Box(Modifier.fillMaxSize().padding(padding)) {
                 when (section) {
                     Section.HOME -> HomeScreen(childName, stars, completed) { section = it }
-                    Section.READING -> ReadingScreen { record(true) }
+                    Section.READING -> ReadingScreen { record(it) }
                     Section.GAMES -> GamesScreen { record(it) }
                     Section.QUIZ -> QuizScreen { record(it) }
                     Section.ISLAMIC -> IslamicScreen()
+                    Section.PRESCHOOL -> LearningHubScreen("Okul Öncesi", "Renkler, şekiller, sayılar ve günlük yaşam becerileri.", preschoolLessons) { record(true) }
+                    Section.SCIENCE -> LearningHubScreen("Bilim ve Keşif", "Doğa, uzay, canlılar ve güvenli mini etkinlikler.", scienceLessons) { record(true) }
+                    Section.ENGLISH -> LearningHubScreen("İngilizce Dünyası", "Günlük kelimeleri ve kısa cümleleri öğren.", englishLessons) { record(true) }
+                    Section.BILSEM -> LearningHubScreen("BİLSEM Zihin Atölyesi", "Dikkat, örüntü, mantık ve problem çözme.", bilsemLessons) { record(true) }
                     Section.REPORT -> ReportScreen(completed, correct, attempts, stars)
                     Section.PARENT -> ParentScreen(childName, { childName = it; prefs.edit().putString("childName", it).apply() }, completed, correct, attempts)
                 }
@@ -183,8 +188,8 @@ private fun HomeScreen(name: String, stars: Int, completed: Int, open: (Section)
     )
     val destinations = listOf(
         Section.READING, Section.READING, Section.READING, Section.QUIZ,
-        Section.QUIZ, Section.GAMES, Section.QUIZ, Section.QUIZ,
-        Section.QUIZ, Section.ISLAMIC, Section.GAMES, Section.READING,
+        Section.BILSEM, Section.PRESCHOOL, Section.QUIZ, Section.SCIENCE,
+        Section.ENGLISH, Section.ISLAMIC, Section.GAMES, Section.READING,
         Section.REPORT, Section.PARENT
     )
     LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -301,7 +306,7 @@ private fun PageTitle(title: String, subtitle: String) {
 }
 
 @Composable
-private fun ReadingScreen(onComplete: () -> Unit) {
+private fun ReadingScreen(onComplete: (Boolean) -> Unit) {
     val context = LocalContext.current
     var index by remember { mutableIntStateOf(0) }
     var syllables by remember { mutableStateOf(true) }
@@ -309,6 +314,7 @@ private fun ReadingScreen(onComplete: () -> Unit) {
     var speed by remember { mutableFloatStateOf(1f) }
     var answer by remember { mutableStateOf("") }
     var feedback by remember { mutableStateOf("") }
+    var recorded by remember { mutableStateOf(false) }
     val tts = remember { TextToSpeech(context) {} }
     DisposableEffect(Unit) { onDispose { tts.stop(); tts.shutdown() } }
     val story = stories[index]
@@ -344,7 +350,11 @@ private fun ReadingScreen(onComplete: () -> Unit) {
                     Text("Anlama sorusu", color = Navy, fontWeight = FontWeight.ExtraBold)
                     Text(story.question, color = Navy, modifier = Modifier.padding(vertical = 8.dp))
                     OutlinedTextField(value = answer, onValueChange = { answer = it; feedback = "" }, label = { Text("Cevabını yaz") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                    Button(onClick = { feedback = if (answer.trim().equals(story.answer, true)) "Harika! Doğru cevap ⭐" else "Bir kez daha düşün. İpucu: metni tekrar oku." }, modifier = Modifier.fillMaxWidth()) { Text("Cevabımı kontrol et") }
+                    Button(onClick = {
+                        val ok = answer.trim().equals(story.answer, true)
+                        feedback = if (ok) "Harika! Doğru cevap ⭐" else "Bir kez daha düşün. İpucu: metni tekrar oku."
+                        if (!recorded) { onComplete(ok); recorded = true }
+                    }, modifier = Modifier.fillMaxWidth(), enabled = answer.isNotBlank()) { Text("Cevabımı kontrol et") }
                     if (feedback.isNotBlank()) Text(feedback, color = if (feedback.startsWith("Harika")) Green else Purple, fontWeight = FontWeight.Bold)
                 }
             }
@@ -352,7 +362,7 @@ private fun ReadingScreen(onComplete: () -> Unit) {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { index = (index - 1).coerceAtLeast(0); answer = ""; feedback = "" }, modifier = Modifier.weight(1f)) { Text("Önceki") }
-                Button(onClick = { onComplete(); index = (index + 1) % stories.size; answer = ""; feedback = "" }, modifier = Modifier.weight(1f)) { Text("Tamamla / Sonraki") }
+                Button(onClick = { index = (index + 1) % stories.size; answer = ""; feedback = ""; recorded = false; tts.stop() }, modifier = Modifier.weight(1f)) { Text("Sonraki hikâye") }
             }
         }
     }
@@ -386,6 +396,104 @@ private fun splitSyllables(word: String): List<String> {
     }
     parts.add(word.substring(start))
     return parts
+}
+
+
+private val preschoolLessons = listOf(
+    "🎨 Renkleri tanı: Kırmızı, sarı, mavi ve yeşil nesneleri çevrende bul.",
+    "🔺 Şekilleri keşfet: Daire, kare, üçgen ve dikdörtgenin kenarlarını karşılaştır.",
+    "🔢 1'den 10'a say: Oyuncaklarını sayarak sayı ile miktar ilişkisini öğren.",
+    "↔️ Büyük ve küçük: Nesneleri boyutlarına göre sırala.",
+    "📏 Uzun ve kısa: İki nesneyi karşılaştır ve hangisinin uzun olduğunu söyle.",
+    "🧩 Parça-bütün: Yapbozlarla parçaların bütünü nasıl oluşturduğunu keşfet.",
+    "🐾 Hayvanlar: Evcil ve yabani hayvanları yaşam alanlarına göre ayır.",
+    "🍎 Sağlıklı beslenme: Meyve, sebze, su ve dengeli öğünlerin önemini öğren.",
+    "🧼 Öz bakım: El yıkama ve diş fırçalama alışkanlıklarını çalış.",
+    "🕒 Günlük rutin: Sabah, öğle, akşam ve gece kavramlarını sırala.",
+    "🙂 Duygular: Mutlu, üzgün, şaşkın ve kızgın hisleri tanı.",
+    "🚦 Güvenli yaşam: Trafik ışıklarını öğren; karşıdan karşıya yetişkinle geç."
+)
+private val scienceLessons = listOf(
+    "🌱 Bitkiler: Bitkiler suya, ışığa ve uygun toprağa ihtiyaç duyar. Bir tohumu yetişkinle gözlemle.",
+    "🦋 Yaşam döngüsü: Kelebeğin yumurta, tırtıl, koza ve kelebek aşamalarını öğren.",
+    "🌍 Dünya ve uzay: Dünya'nın Güneş çevresindeki hareketini ve Ay'ın doğal uydu oluşunu keşfet.",
+    "💧 Suyun hâlleri: Su buz, sıvı su ve su buharı hâlinde bulunabilir.",
+    "🧲 Mıknatıs: Mıknatısın bazı metalleri çektiğini yetişkin gözetiminde gözlemle.",
+    "🌈 Işık ve renk: Gökkuşağının renklerini tanı ve ışığın önemini öğren.",
+    "🌦️ Hava olayları: Yağmur, kar, rüzgâr ve güneşli havayı gözlemleyip günlük tut.",
+    "♻️ Geri dönüşüm: Kâğıt, cam, metal ve plastiğin ayrı toplanmasını öğren.",
+    "🫁 İnsan vücudu: Kalp, akciğer, beyin ve duyu organlarının temel görevlerini keşfet.",
+    "🔊 Ses: Seslerin titreşimle oluştuğunu ve kulağımızla duyduğumuzu öğren.",
+    "🪨 Maddeler: Katı, sıvı ve gaz maddelerin günlük örneklerini bul.",
+    "🧪 Güvenli deney: Buzun suda erimesini yetişkinle gözlemle. Sıcak veya kimyasal madde kullanma."
+)
+private val englishLessons = listOf(
+    "🐱 CAT — Kedi. I see a cat. — Bir kedi görüyorum.",
+    "🐶 DOG — Köpek. The dog is happy. — Köpek mutlu.",
+    "🍎 APPLE — Elma. I like apples. — Elmaları severim.",
+    "🔴 RED — Kırmızı. It is red. — O kırmızı.",
+    "🔵 BLUE — Mavi. The sky is blue. — Gökyüzü mavidir.",
+    "🟡 YELLOW — Sarı. A yellow sun. — Sarı bir güneş.",
+    "1️⃣ ONE — Bir. 2️⃣ TWO — İki. 3️⃣ THREE — Üç.",
+    "👋 HELLO — Merhaba. GOODBYE — Hoşça kal.",
+    "🙏 PLEASE — Lütfen. THANK YOU — Teşekkür ederim.",
+    "📚 BOOK — Kitap. PEN — Kalem. BAG — Çanta.",
+    "👨‍👩‍👧 MOTHER — Anne. FATHER — Baba. FAMILY — Aile.",
+    "🌞 SUN — Güneş. 🌙 MOON — Ay. ⭐ STAR — Yıldız.",
+    "🐦 BIRD — Kuş. 🐟 FISH — Balık. 🐰 RABBIT — Tavşan.",
+    "🏠 HOUSE — Ev. SCHOOL — Okul. DOOR — Kapı.",
+    "😊 HAPPY — Mutlu. SAD — Üzgün. BIG — Büyük. SMALL — Küçük."
+)
+private val bilsemLessons = listOf(
+    "🔢 Örüntü: 2, 4, 6, 8, __. Kuralı bul ve sıradaki sayıyı söyle: 10.",
+    "🔺 Şekil dizisi: Daire, kare, daire, kare, __. Sıradaki şekil dairedir.",
+    "🧠 Mantık: Bütün kuşların kanadı vardır. Serçe kuştur. Serçenin neyi vardır? Kanadı.",
+    "👀 Görsel dikkat: Bir resimdeki farklılıkları bulmak için önce büyük, sonra küçük ayrıntıları incele.",
+    "🧩 Parça-bütün: Yapboz parçalarını kenar ve renklerine göre eşleştir.",
+    "📏 Sıralama: 3, 7, 2, 9 sayılarını küçükten büyüğe sırala: 2, 3, 7, 9.",
+    "🔍 Sınıflandırma: Elma, armut, muz ve kalem arasından farklı olanı bul: Kalem.",
+    "🧮 Problem: 3 kuşun yanına 2 kuş daha geldi. Toplam kaç kuş oldu? 5.",
+    "🧭 Yön bulma: Sağ, sol, ön ve arka kavramlarıyla nesnelerin yerini tarif et.",
+    "🗣️ Sözel akıl yürütme: Kalem yazmak için kullanılır; makas ne için kullanılır? Kesmek için.",
+    "🎯 Tahmin: Bir olayın sonucunu söylemeden önce verilen ipuçlarını değerlendir.",
+    "💡 Alternatif düşünme: Bir kutuyu oyuncakları toplamak dışında hangi güvenli amaçlarla kullanabilirsin?"
+)
+@Composable
+private fun LearningHubScreen(title: String, subtitle: String, lessons: List<String>, onComplete: () -> Unit) {
+    var opened by remember { mutableIntStateOf(-1) }
+    var completed by remember { mutableStateOf(setOf<Int>()) }
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item { PageTitle(title, subtitle) }
+        item {
+            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F1FF))) {
+                Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("🏅", fontSize = 30.sp)
+                    Column(Modifier.padding(start = 10.dp)) {
+                        Text("Öğrenme ilerlemesi", color = Navy, fontWeight = FontWeight.ExtraBold)
+                        Text("${completed.size}/${lessons.size} etkinlik tamamlandı", color = Color(0xFF52647A), fontSize = 12.sp)
+                    }
+                }
+            }
+        }
+        items(lessons.indices.toList()) { i ->
+            Card(onClick = { opened = if (opened == i) -1 else i }, shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = if (i in completed) Color(0xFFE4F7EC) else Color.White)) {
+                Column(Modifier.fillMaxWidth().padding(15.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (i in completed) "✅" else "📘", fontSize = 22.sp)
+                        Text("Etkinlik ${i + 1}", color = Navy, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(start = 10.dp))
+                        Icon(if (opened == i) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = Blue)
+                    }
+                    if (opened == i) {
+                        Text(lessons[i], color = Navy, fontSize = 15.sp, lineHeight = 23.sp, modifier = Modifier.padding(top = 12.dp))
+                        Button(onClick = { if (i !in completed) { completed = completed + i; onComplete() } }, modifier = Modifier.fillMaxWidth(), enabled = i !in completed) {
+                            Text(if (i in completed) "Tamamlandı" else "Etkinliği tamamladım")
+                        }
+                    }
+                }
+            }
+        }
+        item { Text("İçerikler çocuğun yaşına ve gelişim düzeyine göre yetişkin rehberliğiyle uygulanmalıdır.", color = Color.Gray, fontSize = 11.sp) }
+    }
 }
 
 @Composable
