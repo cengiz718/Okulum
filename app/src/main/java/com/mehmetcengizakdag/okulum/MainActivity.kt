@@ -2,6 +2,7 @@ package com.mehmetcengizakdag.okulum
 
 import android.os.Bundle
 import android.content.Intent
+import androidx.compose.animation.core.animateFloatAsState
 import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -204,7 +205,7 @@ private fun OkulumApp() {
 @Composable
 private fun HomeScreen(name: String, stars: Int, completed: Int, open: (Section) -> Unit) {
     val tiles = listOf(
-        Triple("Okuma ve Türkçe","📖","12 hikâye • anlama"), Triple("Heceleme ve Sesli Okuma","🔤","Renkli hece • ses"),
+        Triple("Okuma ve Türkçe","📖","20 hikâye • anlama"), Triple("Heceleme ve Sesli Okuma","🔤","Renkli hece • ses"),
         Triple("Okuma Parçaları","📚","Kolay • orta • ileri"), Triple("Matematik Dünyası","➕","Sayılar • işlemler"),
         Triple("BİLSEM Zihin Gelişimi","🧠","Mantık • dikkat"), Triple("Okul Öncesi","🏡","Temel kavramlar"),
         Triple("İlkokul 1. Sınıf","🎓","Türkçe • matematik"), Triple("Bilim ve Keşif","🔬","Doğa • uzay • canlılar"),
@@ -336,6 +337,8 @@ private fun ReadingScreen(onComplete: (Boolean) -> Unit) {
     val context = LocalContext.current
     var index by remember { mutableIntStateOf(0) }
     var syllables by remember { mutableStateOf(true) }
+    var emphasizeSyllables by remember { mutableStateOf(false) }
+    val animatedSyllableScale by animateFloatAsState(targetValue = if (emphasizeSyllables) 1.22f else 1f, label = "syllable-emphasis")
     var scale by remember { mutableFloatStateOf(1f) }
     var speed by remember { mutableFloatStateOf(1f) }
     var answer by remember { mutableStateOf("") }
@@ -350,6 +353,7 @@ private fun ReadingScreen(onComplete: (Boolean) -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 FilterChip(selected = syllables, onClick = { syllables = true }, label = { Text("Renkli hece") })
                 FilterChip(selected = !syllables, onClick = { syllables = false }, label = { Text("Normal metin") })
+                FilterChip(selected = emphasizeSyllables, onClick = { emphasizeSyllables = !emphasizeSyllables }, label = { Text("Hece büyüt") })
                 Spacer(Modifier.weight(1f))
                 Text("${index + 1}/${stories.size}", color = Blue, fontWeight = FontWeight.Bold)
             }
@@ -359,7 +363,7 @@ private fun ReadingScreen(onComplete: (Boolean) -> Unit) {
                 Column(Modifier.padding(18.dp)) {
                     Text(story.level.uppercase(), color = Purple, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                     Text(story.title, color = Navy, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(vertical = 8.dp))
-                    Text(if (syllables) colorfulSyllables(story.body) else AnnotatedString(story.body), color = Navy, fontSize = (20 * scale).sp, lineHeight = (33 * scale).sp, fontWeight = FontWeight.Medium)
+                    Text(if (syllables) colorfulSyllables(story.body, animatedSyllableScale) else AnnotatedString(story.body), color = Navy, fontSize = (20 * scale).sp, lineHeight = (33 * scale).sp, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.height(12.dp))
                     Text("Yazı boyutu", color = Navy, fontWeight = FontWeight.Bold)
                     Slider(value = scale, onValueChange = { scale = it }, valueRange = .8f..1.5f)
@@ -394,13 +398,13 @@ private fun ReadingScreen(onComplete: (Boolean) -> Unit) {
     }
 }
 
-private fun colorfulSyllables(text: String): AnnotatedString = buildAnnotatedString {
+private fun colorfulSyllables(text: String, syllableScale: Float): AnnotatedString = buildAnnotatedString {
     val palette = listOf(Color(0xFF3478F6), Color(0xFFE46B38), Color(0xFF269B72), Color(0xFF8A6CE0))
     val words = text.split(" ")
     words.forEachIndexed { wi, word ->
         val parts = splitSyllables(word)
         parts.forEachIndexed { pi, part ->
-            pushStyle(SpanStyle(color = palette[pi % palette.size], fontWeight = FontWeight.Bold))
+            pushStyle(SpanStyle(color = palette[pi % palette.size], fontWeight = FontWeight.Bold, fontSize = (20 * syllableScale).sp))
             append(part)
             pop()
             if (pi < parts.lastIndex) append("·")
