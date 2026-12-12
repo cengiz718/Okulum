@@ -686,7 +686,7 @@ private fun ReportScreen(completed: Int, correct: Int, attempts: Int, stars: Int
         item { ReportMetric("Kazanılan yıldız", stars.toString(), "⭐", Color(0xFFFFF4CC)) }
         item {
             Button(onClick = {
-                val reportText = "OKULUM GELİŞİM RAPORU\\nTamamlanan etkinlik: $completed\\nDoğru cevap: $correct\\nToplam deneme: $attempts\\nBaşarı oranı: %$rate\\nYıldız: $stars"
+                val reportText = "OKULUM GELİŞİM RAPORU\nTamamlanan etkinlik: $completed\nDoğru cevap: $correct\nToplam deneme: $attempts\nBaşarı oranı: %$rate\nYıldız: $stars"
                 val sendIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
                     putExtra(Intent.EXTRA_SUBJECT, "Okulum gelişim raporu")
