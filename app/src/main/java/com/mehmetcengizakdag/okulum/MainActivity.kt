@@ -1,16 +1,13 @@
 package com.mehmetcengizakdag.okulum
 
-import android.os.Bundle
 import android.content.Intent
 import androidx.compose.animation.core.animateFloatAsState
 import android.speech.tts.TextToSpeech
 import android.media.AudioAttributes
 import android.media.AudioManager
-import android.os.Bundle
 import android.speech.tts.UtteranceProgressListener
-import androidx.compose.ui.focus.focusable
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.BorderStroke
+import androidx.compose.foundation.BorderStroke
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
