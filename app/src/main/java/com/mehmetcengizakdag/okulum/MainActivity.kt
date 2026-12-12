@@ -452,6 +452,18 @@ private fun ReadingScreen(onComplete: (Boolean) -> Unit) {
                         modifier = Modifier.fillMaxWidth()
                     ) { Icon(Icons.Default.VolumeUp, null); Spacer(Modifier.width(8.dp)); Text(if (ttsReady) "Hikâyeyi seslendir" else "Ses hazırlanıyor") }
                     OutlinedButton(onClick = { ttsRef.value?.stop(); ttsStatus = "Seslendirme durduruldu" }, modifier = Modifier.fillMaxWidth()) { Text("Seslendirmeyi durdur") }
+                    if (!ttsReady) {
+                        OutlinedButton(
+                            onClick = {
+                                runCatching {
+                                    context.startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA))
+                                }.onFailure {
+                                    ttsStatus = "Ses paketi yükleme ekranı açılamadı. Cihazın Metin Okuma ayarlarını kontrol edin."
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("Türkçe ses paketini yükle") }
+                    }
                 }
             }
         }
